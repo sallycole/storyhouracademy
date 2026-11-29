@@ -139,6 +139,7 @@
                         lessonTitle: 'Lesson 73: Closed Syllables',
                         lessonUrl: '/lesson-73',
                         audioUrl: S3_WORDS + 'closed-syllable.mp3',
+                        promptAudioUrl: '/assets/audio/placement/find-the-closed-syllable.mp3',
                         wordAudioUrl: S3_WORDS + 'pan.mp3',
                         confusables: ['vce-bake', 'open-he', 'team-sail']
                     },
@@ -155,6 +156,7 @@
                         lessonTitle: 'Lesson 73: Closed Syllables',
                         lessonUrl: '/lesson-73',
                         audioUrl: S3_WORDS + 'closed-syllable.mp3',
+                        promptAudioUrl: '/assets/audio/placement/find-the-closed-syllable.mp3',
                         wordAudioUrl: S3_WORDS + 'shack.mp3',
                         confusables: ['r-bird', 'vce-late', 'team-stay']
                     },
@@ -171,6 +173,7 @@
                         lessonTitle: 'Lesson 74: Open Syllables',
                         lessonUrl: '/lesson-74',
                         audioUrl: S3_WORDS + 'open-syllable.mp3',
+                        promptAudioUrl: '/assets/audio/placement/find-the-open-syllable.mp3',
                         wordAudioUrl: S3_WORDS + 'he.mp3',
                         confusables: ['closed-pan', 'team-stay', 'vce-late']
                     },
@@ -187,6 +190,7 @@
                         lessonTitle: 'Lesson 74: Open Syllables',
                         lessonUrl: '/lesson-74',
                         audioUrl: S3_WORDS + 'open-syllable.mp3',
+                        promptAudioUrl: '/assets/audio/placement/find-the-open-syllable.mp3',
                         wordAudioUrl: S3_WORDS + 'so.mp3',
                         confusables: ['closed-shack', 'r-fern', 'vce-bake']
                     },
@@ -203,6 +207,7 @@
                         lessonTitle: 'Lesson 75: Consonant-LE Syllables',
                         lessonUrl: '/lesson-75',
                         audioUrl: S3_WORDS + 'consonant-le-syllable.mp3',
+                        promptAudioUrl: '/assets/audio/placement/find-the-consonant-le-syllable.mp3',
                         wordAudioUrl: S3_WORDS + 'bubble.mp3',
                         confusables: ['vce-bake', 'vce-late', 'closed-shack']
                     },
@@ -219,6 +224,7 @@
                         lessonTitle: 'Lesson 75: Consonant-LE Syllables',
                         lessonUrl: '/lesson-75',
                         audioUrl: S3_WORDS + 'consonant-le-syllable.mp3',
+                        promptAudioUrl: '/assets/audio/placement/find-the-consonant-le-syllable.mp3',
                         wordAudioUrl: S3_WORDS + 'apple.mp3',
                         confusables: ['vce-late', 'team-sail', 'closed-pan']
                     },
@@ -235,6 +241,7 @@
                         lessonTitle: 'Lesson 76: R-Controlled Syllables',
                         lessonUrl: '/lesson-76',
                         audioUrl: S3_WORDS + 'r-controlled-syllable.mp3',
+                        promptAudioUrl: '/assets/audio/placement/find-the-r-controlled-syllable.mp3',
                         wordAudioUrl: S3_WORDS + 'bird.mp3',
                         confusables: ['closed-pan', 'team-sail', 'cle-bubble']
                     },
@@ -251,6 +258,7 @@
                         lessonTitle: 'Lesson 76: R-Controlled Syllables',
                         lessonUrl: '/lesson-76',
                         audioUrl: S3_WORDS + 'r-controlled-syllable.mp3',
+                        promptAudioUrl: '/assets/audio/placement/find-the-r-controlled-syllable.mp3',
                         wordAudioUrl: S3_WORDS + 'fern.mp3',
                         confusables: ['closed-shack', 'vce-bake', 'team-stay']
                     },
@@ -267,6 +275,7 @@
                         lessonTitle: 'Lesson 77: Vowel-Consonant-E Syllables',
                         lessonUrl: '/lesson-77',
                         audioUrl: S3_WORDS + 'vowel-consonant-e-syllable.mp3',
+                        promptAudioUrl: '/assets/audio/placement/find-the-vowel-consonant-e-syllable.mp3',
                         wordAudioUrl: S3_WORDS + 'bake.mp3',
                         confusables: ['cle-bubble', 'team-sail', 'closed-pan']
                     },
@@ -283,6 +292,7 @@
                         lessonTitle: 'Lesson 77: Vowel-Consonant-E Syllables',
                         lessonUrl: '/lesson-77',
                         audioUrl: S3_WORDS + 'vowel-consonant-e-syllable.mp3',
+                        promptAudioUrl: '/assets/audio/placement/find-the-vowel-consonant-e-syllable.mp3',
                         wordAudioUrl: S3_WORDS + 'late.mp3',
                         confusables: ['cle-apple', 'team-stay', 'open-he']
                     },
@@ -299,6 +309,7 @@
                         lessonTitle: 'Lesson 78: Vowel Team Syllables',
                         lessonUrl: '/lesson-78',
                         audioUrl: S3_WORDS + 'vowel-team-syllable.mp3',
+                        promptAudioUrl: '/assets/audio/placement/find-the-vowel-team-syllable.mp3',
                         wordAudioUrl: S3_WORDS + 'sail.mp3',
                         confusables: ['vce-bake', 'closed-shack', 'r-bird']
                     },
@@ -315,6 +326,7 @@
                         lessonTitle: 'Lesson 78: Vowel Team Syllables',
                         lessonUrl: '/lesson-78',
                         audioUrl: S3_WORDS + 'vowel-team-syllable.mp3',
+                        promptAudioUrl: '/assets/audio/placement/find-the-vowel-team-syllable.mp3',
                         wordAudioUrl: S3_WORDS + 'stay.mp3',
                         confusables: ['open-so', 'vce-late', 'r-fern']
                     }

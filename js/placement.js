@@ -1541,7 +1541,7 @@
             var isSyllable = activeUnit && activeUnit.kind === 'syllable';
             soundPlayBtn.classList.remove('needs-tap');
             soundHint.textContent = 'Listening...';
-            AudioEngine.playUrl(item.audioUrl, {
+            AudioEngine.playUrl(item.promptAudioUrl || item.audioUrl, {
                 onStart: function () {
                     soundPlayBtn.classList.add('is-playing');
                 },
