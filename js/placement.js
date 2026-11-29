@@ -104,6 +104,31 @@
         return existing;
     }
 
+    function findNextUnfinishedUnit(state) {
+        // Prefer any unit currently in progress
+        for (var i = 0; i < DATA.units.length; i++) {
+            var u = DATA.units[i];
+            var us = getUnitState(state, u);
+            if (!us.completed && us.results.length > 0) return u;
+        }
+        // Otherwise, the first unit not yet completed
+        for (var j = 0; j < DATA.units.length; j++) {
+            var u2 = DATA.units[j];
+            var us2 = getUnitState(state, u2);
+            if (!us2.completed) return u2;
+        }
+        return null;
+    }
+
+    function findLastCompletedUnit(state) {
+        var last = null;
+        for (var i = 0; i < DATA.units.length; i++) {
+            var u = DATA.units[i];
+            if (getUnitState(state, u).completed) last = u;
+        }
+        return last;
+    }
+
     // ------------------------------------------------------------
     // Audio Engine (iOS/iPadOS Safari & Android Chrome safe)
     // ------------------------------------------------------------
@@ -761,12 +786,63 @@
         // --------------------------------------------------------
         // Render Screen 1: Hub / Welcome / Resume
         // --------------------------------------------------------
+        function renderHubStepper(focusUnit) {
+            var strip = document.createElement('div');
+            strip.className = 'hub-stepper';
+            strip.setAttribute('aria-label', 'Placement units');
+
+            DATA.units.forEach(function (u, idx) {
+                var us = getUnitState(state, u);
+                var pill = document.createElement('button');
+                pill.type = 'button';
+                pill.className = 'hub-step-pill';
+                if (us.completed) pill.classList.add('is-done');
+                else if (focusUnit && focusUnit.id === u.id) pill.classList.add('is-next');
+                else if (us.results.length > 0) pill.classList.add('is-progress');
+
+                pill.title = 'Unit ' + u.number + ': ' + u.title;
+                pill.innerHTML =
+                    (us.completed
+                        ? '<i class="fas fa-check" aria-hidden="true"></i> '
+                        : (focusUnit && focusUnit.id === u.id ? '<i class="fas fa-play" aria-hidden="true"></i> ' : '')) +
+                    'U' + u.number;
+
+                pill.addEventListener('click', function () {
+                    AudioEngine.unlock();
+                    activeUnit = u;
+                    state.activeUnitId = u.id;
+                    saveState(state);
+                    if (us.completed) showResults(u);
+                    else startOrResumeUnit(u);
+                });
+
+                strip.appendChild(pill);
+
+                if (idx < DATA.units.length - 1) {
+                    var sep = document.createElement('span');
+                    sep.className = 'hub-step-sep';
+                    sep.setAttribute('aria-hidden', 'true');
+                    sep.innerHTML = '&rsaquo;';
+                    strip.appendChild(sep);
+                }
+            });
+
+            return strip;
+        }
+
         function renderHub() {
-            var unit = activeUnit;
+            var nextUnfinished = findNextUnfinishedUnit(state);
+            var lastCompleted = findLastCompletedUnit(state);
+            var completedCount = DATA.units.filter(function (u) {
+                return getUnitState(state, u).completed;
+            }).length;
+
+            // Focus the hero above the fold on the true next step
+            var unit = nextUnfinished || activeUnit;
+            activeUnit = unit;
             var uState = getUnitState(state, unit);
             var total = unit.items.length;
             var answered = uState.results.length;
-            var correctCount = uState.results.filter(function (r) { return r.correct; }).length;
 
             hubStatusMount.innerHTML = '';
             hubActionsMount.innerHTML = '';
@@ -774,73 +850,49 @@
                 hubResetMessage.textContent = 'Start Unit ' + unit.number + ' from the beginning?';
             }
 
-            if (uState.completed) {
-                var nextUnitForHub = getNextUnit(unit.id);
-                var completeBox = document.createElement('div');
-                completeBox.className = 'hub-status-box is-complete';
-                completeBox.innerHTML =
+            // Always show compact clickable unit path above the fold
+            hubStatusMount.appendChild(renderHubStepper(nextUnfinished));
+
+            if (!nextUnfinished) {
+                // Every phonogram unit completed!
+                var allDoneBox = document.createElement('div');
+                allDoneBox.className = 'hub-status-box is-complete';
+                allDoneBox.innerHTML =
                     '<div class="hub-status-heading">' +
-                        '<span><i class="fas fa-star" style="color:#e89b38"></i> Unit ' + unit.number + ' Complete!</span>' +
-                        '<span class="hub-status-pill">' + correctCount + ' / ' + total + ' Mastered</span>' +
+                        '<span><i class="fas fa-trophy" style="color:#e89b38"></i> All Phonogram Units Complete!</span>' +
+                        '<span class="hub-status-pill">' + completedCount + ' / ' + DATA.units.length + ' Units</span>' +
                     '</div>' +
                     '<div class="hub-progress-track"><div class="hub-progress-fill" style="width:100%"></div></div>' +
-                    '<p class="hub-status-detail">' +
-                        (nextUnitForHub
-                            ? 'Your Unit ' + unit.number + ' results are saved. Continue straight to Unit ' + nextUnitForHub.number + ' or review your results anytime.'
-                            : 'Your results are saved right here in this browser. View your results or play again anytime.') +
-                    '</p>';
-                hubStatusMount.appendChild(completeBox);
+                    '<p class="hub-status-detail">Tap any unit above to review saved results or play it again.</p>';
+                hubStatusMount.appendChild(allDoneBox);
 
-                if (nextUnitForHub) {
-                    var nextHubBtn = document.createElement('button');
-                    nextHubBtn.type = 'button';
-                    nextHubBtn.className = 'pl-btn pl-btn-primary pl-btn-lg';
-                    nextHubBtn.innerHTML = 'Continue to Unit ' + nextUnitForHub.number + ' <i class="fas fa-arrow-right"></i>';
-                    nextHubBtn.addEventListener('click', function () {
-                        AudioEngine.unlock();
-                        startOrResumeUnit(nextUnitForHub);
-                    });
-                    hubActionsMount.appendChild(nextHubBtn);
-                }
-
-                var viewBtn = document.createElement('button');
-                viewBtn.type = 'button';
-                viewBtn.className = nextUnitForHub ? 'pl-btn pl-btn-outline' : 'pl-btn pl-btn-primary pl-btn-lg';
-                viewBtn.innerHTML = '<i class="fas fa-award"></i> See Unit ' + unit.number + ' Results';
-                viewBtn.addEventListener('click', function () {
+                var reviewLastBtn = document.createElement('button');
+                reviewLastBtn.type = 'button';
+                reviewLastBtn.className = 'pl-btn pl-btn-primary pl-btn-lg';
+                reviewLastBtn.innerHTML = '<i class="fas fa-award"></i> See Unit ' + unit.number + ' Results';
+                reviewLastBtn.addEventListener('click', function () {
                     AudioEngine.unlock();
                     showResults(unit);
                 });
-                hubActionsMount.appendChild(viewBtn);
-
-                var replayBtn = document.createElement('button');
-                replayBtn.type = 'button';
-                replayBtn.className = 'pl-btn pl-btn-ghost';
-                replayBtn.innerHTML = '<i class="fas fa-rotate-right"></i> Play Unit ' + unit.number + ' Again';
-                replayBtn.addEventListener('click', function () {
-                    hubResetConfirm.classList.add('is-open');
-                });
-                hubActionsMount.appendChild(replayBtn);
+                hubActionsMount.appendChild(reviewLastBtn);
             } else if (answered > 0) {
+                // Resuming mid-unit
                 var pct = Math.round((answered / total) * 100);
-                var nextItem = unit.items[uState.currentIndex];
                 var resumeBox = document.createElement('div');
                 resumeBox.className = 'hub-status-box is-resume';
                 resumeBox.innerHTML =
                     '<div class="hub-status-heading">' +
-                        '<span><i class="fas fa-bookmark" style="color:#0f7f75"></i> Welcome Back!</span>' +
-                        '<span class="hub-status-pill">' + answered + ' of ' + total + ' Done</span>' +
+                        '<span><i class="fas fa-bookmark" style="color:#0f7f75"></i> Pick Up Where You Left Off</span>' +
+                        '<span class="hub-status-pill">Unit ' + unit.number + ' &bull; ' + answered + '/' + total + '</span>' +
                     '</div>' +
                     '<div class="hub-progress-track"><div class="hub-progress-fill" style="width:' + pct + '%"></div></div>' +
-                    '<p class="hub-status-detail">We saved your spot in Unit ' + unit.number + ': ' + unit.title +
-                        (nextItem ? ' — up next: phonogram #' + (uState.currentIndex + 1) + ' of ' + total + '.' : '.') +
-                    '</p>';
+                    '<p class="hub-status-detail"><strong>Unit ' + unit.number + ': ' + unit.title + '</strong> &mdash; next up: phonogram #' + (uState.currentIndex + 1) + ' of ' + total + '.</p>';
                 hubStatusMount.appendChild(resumeBox);
 
                 var keepGoingBtn = document.createElement('button');
                 keepGoingBtn.type = 'button';
                 keepGoingBtn.className = 'pl-btn pl-btn-primary pl-btn-lg';
-                keepGoingBtn.innerHTML = '<i class="fas fa-play"></i> Keep Going!';
+                keepGoingBtn.innerHTML = 'Continue Unit ' + unit.number + ' <i class="fas fa-arrow-right"></i>';
                 keepGoingBtn.addEventListener('click', function () {
                     AudioEngine.unlock();
                     startOrResumeUnit(unit);
@@ -850,12 +902,49 @@
                 var startOverBtn = document.createElement('button');
                 startOverBtn.type = 'button';
                 startOverBtn.className = 'pl-btn pl-btn-ghost';
-                startOverBtn.innerHTML = '<i class="fas fa-rotate-left"></i> Start Over';
+                startOverBtn.innerHTML = '<i class="fas fa-rotate-left"></i> Restart Unit ' + unit.number;
                 startOverBtn.addEventListener('click', function () {
                     hubResetConfirm.classList.add('is-open');
                 });
                 hubActionsMount.appendChild(startOverBtn);
+            } else if (lastCompleted) {
+                // Finished previous unit(s) — clear path above the fold to continue right into the next unit!
+                var lastState = getUnitState(state, lastCompleted);
+                var lastCorrect = lastState.results.filter(function (r) { return r.correct; }).length;
+                var overallPct = Math.round((completedCount / DATA.units.length) * 100);
+
+                var nextBox = document.createElement('div');
+                nextBox.className = 'hub-status-box is-complete';
+                nextBox.innerHTML =
+                    '<div class="hub-status-heading">' +
+                        '<span><i class="fas fa-star" style="color:#e89b38"></i> Unit ' + lastCompleted.number + ' Complete (' + lastCorrect + '/' + lastCompleted.items.length + ')</span>' +
+                        '<span class="hub-status-pill">Next: Unit ' + unit.number + '</span>' +
+                    '</div>' +
+                    '<div class="hub-progress-track"><div class="hub-progress-fill" style="width:' + overallPct + '%"></div></div>' +
+                    '<p class="hub-status-detail">Ready to keep going? Continue directly into <strong>Unit ' + unit.number + ': ' + unit.title + '</strong> (' + total + ' sounds).</p>';
+                hubStatusMount.appendChild(nextBox);
+
+                var continueBtn = document.createElement('button');
+                continueBtn.type = 'button';
+                continueBtn.className = 'pl-btn pl-btn-primary pl-btn-lg';
+                continueBtn.innerHTML = 'Continue to Unit ' + unit.number + ' <i class="fas fa-arrow-right"></i>';
+                continueBtn.addEventListener('click', function () {
+                    AudioEngine.unlock();
+                    startOrResumeUnit(unit);
+                });
+                hubActionsMount.appendChild(continueBtn);
+
+                var viewLastBtn = document.createElement('button');
+                viewLastBtn.type = 'button';
+                viewLastBtn.className = 'pl-btn pl-btn-outline';
+                viewLastBtn.innerHTML = '<i class="fas fa-award"></i> See Unit ' + lastCompleted.number + ' Results';
+                viewLastBtn.addEventListener('click', function () {
+                    AudioEngine.unlock();
+                    showResults(lastCompleted);
+                });
+                hubActionsMount.appendChild(viewLastBtn);
             } else {
+                // Brand new session — start Unit 1
                 var freshBox = document.createElement('div');
                 freshBox.className = 'hub-status-box';
                 freshBox.innerHTML =

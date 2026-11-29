@@ -148,6 +148,64 @@ body.placement-playing {
     object-fit: cover;
 }
 
+/* Compact clickable unit stepper strip above the fold */
+.hub-stepper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    margin-bottom: 0.9rem;
+}
+
+.hub-step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--pl-border);
+    background: var(--pl-cream);
+    color: var(--pl-ink-soft);
+    font-family: var(--pl-tile-font);
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.hub-step-pill:hover {
+    transform: translateY(-1px);
+    border-color: var(--pl-teal);
+    color: var(--pl-ink);
+}
+
+.hub-step-pill.is-done {
+    background: var(--pl-sage-pale);
+    border-color: #9dc27e;
+    color: var(--pl-sage-deep);
+}
+
+.hub-step-pill.is-next {
+    background: var(--pl-teal);
+    border-color: var(--pl-teal-deep);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(20, 184, 166, 0.3);
+}
+
+.hub-step-pill.is-progress {
+    background: var(--pl-honey-pale);
+    border-color: var(--pl-honey);
+    color: var(--pl-honey-deep);
+}
+
+.hub-step-sep {
+    color: #b8a88a;
+    font-weight: 800;
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
 /* Resume / status banner inside Hub */
 .hub-status-box {
     background: var(--pl-cream);
