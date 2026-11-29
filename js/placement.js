@@ -962,6 +962,7 @@
         var screenshotToast = document.getElementById('screenshotToast');
         var resultsPhonogramGrid = document.getElementById('resultsPhonogramGrid');
         var resultsLessonsBox = document.getElementById('resultsLessonsBox');
+        var resultsFinalBtn = document.getElementById('resultsFinalBtn');
         var playUnitAgainBtn = document.getElementById('playUnitAgainBtn');
         var backToHubBtn = document.getElementById('backToHubBtn');
 
@@ -1075,6 +1076,29 @@
                     strip.appendChild(sep);
                 }
             });
+
+            var lastUnit = DATA.units[DATA.units.length - 1];
+            var anyCompletedCount = DATA.units.filter(function (u) {
+                return getUnitState(state, u).completed;
+            }).length;
+            if (getUnitState(state, lastUnit).completed || anyCompletedCount >= 2) {
+                var finalSep = document.createElement('span');
+                finalSep.className = 'hub-step-sep';
+                finalSep.setAttribute('aria-hidden', 'true');
+                finalSep.innerHTML = '&rsaquo;';
+                strip.appendChild(finalSep);
+
+                var finalPill = document.createElement('button');
+                finalPill.type = 'button';
+                finalPill.className = 'hub-step-pill is-final';
+                finalPill.title = 'See Final Results for All Units';
+                finalPill.innerHTML = '<i class="fas fa-trophy" aria-hidden="true"></i> Final';
+                finalPill.addEventListener('click', function () {
+                    AudioEngine.unlock();
+                    showFinalResults();
+                });
+                strip.appendChild(finalPill);
+            }
 
             return strip;
         }
@@ -1192,6 +1216,19 @@
                     showResults(lastCompleted);
                 });
                 hubActionsMount.appendChild(viewLastBtn);
+
+                var lastUnitInList = DATA.units[DATA.units.length - 1];
+                if (completedCount >= 2 || getUnitState(state, lastUnitInList).completed) {
+                    var allUnitsBtn = document.createElement('button');
+                    allUnitsBtn.type = 'button';
+                    allUnitsBtn.className = 'pl-btn pl-btn-honey';
+                    allUnitsBtn.innerHTML = '<i class="fas fa-trophy"></i> Final Results (All Units)';
+                    allUnitsBtn.addEventListener('click', function () {
+                        AudioEngine.unlock();
+                        showFinalResults();
+                    });
+                    hubActionsMount.appendChild(allUnitsBtn);
+                }
             } else {
                 // Brand new session — start Unit 1
                 var freshBox = document.createElement('div');
@@ -1609,6 +1646,11 @@
 
             // Configure direct Continue to Next Unit (or Final Results after Unit 9)
             var nextUnit = getNextUnit(unit.id);
+            var completedUnitCount = DATA.units.filter(function (u) {
+                return getUnitState(state, u).completed;
+            }).length;
+            var unit9Done = getUnitState(state, DATA.units[DATA.units.length - 1]).completed;
+
             continueNextUnitBtn.style.display = '';
             if (nextUnit) {
                 continueNextUnitBtn.innerHTML =
@@ -1620,11 +1662,15 @@
                 };
             } else {
                 continueNextUnitBtn.innerHTML =
-                    'See Final Results <i class="fas fa-trophy"></i>';
+                    '<i class="fas fa-trophy"></i> Final Results (All Units) <i class="fas fa-arrow-right"></i>';
                 continueNextUnitBtn.onclick = function () {
                     AudioEngine.unlock();
                     showFinalResults();
                 };
+            }
+
+            if (resultsFinalBtn) {
+                resultsFinalBtn.style.display = (!nextUnit || unit9Done || completedUnitCount >= 2) ? '' : 'none';
             }
 
             // Render interactive phonogram results grid in curriculum order
@@ -1860,6 +1906,13 @@
                 screenshotToast.textContent = msg;
             });
         });
+
+        if (resultsFinalBtn) {
+            resultsFinalBtn.addEventListener('click', function () {
+                AudioEngine.unlock();
+                showFinalResults();
+            });
+        }
 
         playUnitAgainBtn.addEventListener('click', function () {
             AudioEngine.unlock();

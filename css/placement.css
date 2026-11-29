@@ -199,6 +199,13 @@ body.placement-playing {
     color: var(--pl-honey-deep);
 }
 
+.hub-step-pill.is-final {
+    background: linear-gradient(180deg, #f3b24c 0%, #dd8623 100%);
+    border-color: var(--pl-honey-deep);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(191, 109, 27, 0.28);
+}
+
 .hub-step-sep {
     color: #b8a88a;
     font-weight: 800;
