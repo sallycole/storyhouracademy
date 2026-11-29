@@ -14,6 +14,8 @@
     <style>
         .test-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
         @media (max-width: 768px) { .test-columns { grid-template-columns: 1fr; } }
+        .test-columns .span-both { grid-column: 1 / -1; max-width: min(100%, calc(50% + 0.5rem + 300px)); }
+        @media (max-width: 768px) { .test-columns .span-both { max-width: 300px; } }
     </style>
 
     <!-- Open Graph -->
@@ -35,7 +37,7 @@
     <main class="container">
         <div class="page-header">
             <h1 class="title">Tests</h1>
-            <p class="unit-description">Use these tests for diagnostic information. Offer a pretest when students haven't yet been taught all the material. Offer a mastery test when students have been taught all the material. The tests are the same, but students may feel less pressure when taking a test labeled pretest.</p>
+            <p class="unit-description">Use these tests for diagnostic information. Offer a pretest when students haven't yet been taught the material in a unit. Offer a mastery test when students have been taught all the material. Start with the placement test for students with some phonics experience.</p>
         </div>
 
         <div class="activities-container">
@@ -44,7 +46,9 @@
                     <h2 class="activity-title">Placement Test</h2>
                 </div>
                 <p class="activity-description">Find out where your student should start. The placement test checks all 75 phonograms and the six syllable types one unit at a time, then shows the lessons that close any gaps. Students hear each sound and tap the answer, so the test works on touch screen laptops, phones, and tablets.</p>
-                <div class="activity-links"><a href="/placement" class="activity-link"><i class="fas fa-arrow-right"></i> Take the Placement Test</a></div>
+                <div class="test-columns">
+                    <div class="activity-links span-both"><a href="/placement" class="activity-link"><i class="fas fa-arrow-right"></i> Take the Placement Test</a></div>
+                </div>
             </article>
 
             <article class="activity-card">
