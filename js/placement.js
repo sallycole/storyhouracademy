@@ -302,7 +302,9 @@
 
     function getLengthClass(display) {
         var len = String(display || '').length;
-        if (len >= 4) return ' is-len-4';
+        if (len >= 6) return ' is-len-6';
+        if (len === 5) return ' is-len-5';
+        if (len === 4) return ' is-len-4';
         if (len === 3) return ' is-len-3';
         if (len === 2) return ' is-len-2';
         return '';
@@ -310,13 +312,19 @@
 
     function buildChoicesForItem(unit, targetItem) {
         var targetSoundKey = getSoundKey(targetItem);
+        var targetSylType = targetItem.syllableType || null;
         var eligible = unit.items.filter(function (it) {
-            return it.id !== targetItem.id && getSoundKey(it) !== targetSoundKey;
+            if (it.id === targetItem.id) return false;
+            if (targetSylType) {
+                var types = it.containsTypes || [it.syllableType];
+                return types.indexOf(targetSylType) === -1;
+            }
+            return getSoundKey(it) !== targetSoundKey;
         });
         var eligibleIds = eligible.map(function (it) { return it.id; });
         var chosen = [targetItem.id];
 
-        // Pick 1 confusable distractor if available and distinct in sound
+        // Pick 1 confusable distractor if available and unambiguous
         var confusables = (targetItem.confusables || []).filter(function (id) {
             return eligibleIds.indexOf(id) !== -1;
         });
@@ -325,7 +333,7 @@
             chosen.push(pickedConfusable);
         }
 
-        // Fill remaining slots with distinct random phonograms from the same unit
+        // Fill remaining slots with distinct random items from the same unit
         var pool = shuffle(eligibleIds.filter(function (id) {
             return chosen.indexOf(id) === -1;
         }));
@@ -546,9 +554,9 @@
             ctx.font = '800 22px sans-serif';
             ctx.fillText(item.correct ? '✓' : '✕', cx, cy + 8);
 
-            // Big phonogram glyph (scaled cleanly for 1-4 letter phonograms)
+            // Big phonogram or word glyph (scaled cleanly for 1-6+ characters)
             var glyphLen = String(item.display || '').length;
-            var glyphPx = glyphLen >= 4 ? 54 : glyphLen === 3 ? 60 : glyphLen === 2 ? 66 : 72;
+            var glyphPx = glyphLen >= 6 ? 44 : glyphLen === 5 ? 48 : glyphLen === 4 ? 54 : glyphLen === 3 ? 60 : glyphLen === 2 ? 66 : 72;
             ctx.fillStyle = '#33251a';
             ctx.font = '900 ' + glyphPx + 'px "Nunito", "Glacial Indifference", sans-serif';
             ctx.fillText(item.display, x + tileW / 2, y + 112);
@@ -734,8 +742,8 @@
 
         var practiceText = summary.missedLessons.length === 0
             ? (summary.completedUnits === summary.totalUnits
-                ? 'All ' + summary.totalTested + ' phonograms mastered across every unit! Ready for Unit 6 (Syllable Types) and Unit 7 (The Schwa Sound).'
-                : 'Every tested phonogram was mastered! Complete any remaining units anytime.')
+                ? 'All ' + summary.totalTested + ' skills mastered across every unit! Next up: Lesson 81 (The Schwa Sound).'
+                : 'Every tested item was mastered! Complete any remaining units anytime.')
             : summary.missedLessons.map(function (l) { return l.title; }).join('  •  ');
         var practiceLines = wrapCanvasText(tctx, practiceText, W - padX * 2 - 72);
         var summaryBoxH = 112 + practiceLines.length * 38;
@@ -789,7 +797,7 @@
         ctx.font = '700 54px "Playfair Display", Georgia, serif';
         ctx.fillText('Placement Complete!', W / 2, 180);
 
-        var scoreText = summary.totalCorrect + ' / ' + summary.totalTested + ' Phonograms Mastered  •  ' +
+        var scoreText = summary.totalCorrect + ' / ' + summary.totalTested + ' Mastered  •  ' +
             summary.completedUnits + ' of ' + summary.totalUnits + ' Units';
         ctx.font = '800 30px "Nunito", "Glacial Indifference", sans-serif';
         var pillW = ctx.measureText(scoreText).width + 80;
@@ -902,9 +910,166 @@
             canvas,
             fileName,
             'Story Hour Academy — Final Placement Results',
-            'Final phonogram placement results from Story Hour Academy',
+            'Final placement results from Story Hour Academy',
             onStatus
         );
+    }
+
+    // ------------------------------------------------------------
+    // Desktop / Laptop "Close the Gaps" Plan Builder (Final Results)
+    // ------------------------------------------------------------
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function csvField(value) {
+        var s = String(value == null ? '' : value).replace(/[\r\n]+/g, ' ');
+        if (/[",]/.test(s) || /^\s|\s$/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+        return s;
+    }
+
+    function csvRow(fields) {
+        return fields.map(csvField).join(',');
+    }
+
+    function buildFinalCloseTheGapsPlan(state) {
+        var SITE = 'https://www.storyhouracademy.org';
+        var lessonMap = {};
+        var missedUnit6 = false;
+
+        DATA.units.forEach(function (u) {
+            var us = getUnitState(state, u);
+            (us.results || []).forEach(function (res) {
+                if (res.correct) return;
+                if (u.kind === 'syllable') missedUnit6 = true;
+                var num = Number(res.lessonNumber);
+                if (!lessonMap[num]) {
+                    lessonMap[num] = {
+                        lessonNumber: num,
+                        slug: res.lessonUrl.replace(/^\//, ''),
+                        url: SITE + res.lessonUrl,
+                        title: res.lessonTitle,
+                        practice: []
+                    };
+                }
+                var label = u.kind === 'syllable'
+                    ? (res.ipa + ' syllables ("' + res.display + '")')
+                    : res.display;
+                if (lessonMap[num].practice.indexOf(label) === -1) {
+                    lessonMap[num].practice.push(label);
+                }
+            });
+        });
+
+        var lessonNumbers = Object.keys(lessonMap).map(Number).sort(function (a, b) { return a - b; });
+        var lessons = lessonNumbers.map(function (num) {
+            var entry = lessonMap[num];
+            return {
+                kind: 'lesson',
+                slug: entry.slug,
+                url: entry.url,
+                title: entry.title,
+                description: 'Work through each activity in this lesson. Practice: ' + entry.practice.join(', ') + '.'
+            };
+        });
+
+        var closingSteps = [];
+        if (missedUnit6) {
+            closingSteps.push({
+                kind: 'test',
+                slug: 'test-8',
+                url: SITE + '/test-8',
+                title: 'Mastery Test of Syllable Types',
+                description: 'Take the Syllable Types mastery test to check that the gaps are closed. Show your teacher the results.'
+            });
+        }
+        closingSteps.push({
+            kind: 'test',
+            slug: 'test-10',
+            url: SITE + '/test-10',
+            title: 'Mastery Test of 75 Phonograms',
+            description: 'Take the mastery test to check that the gaps are closed. Show your teacher the results.'
+        });
+
+        return {
+            allCorrect: lessons.length === 0,
+            lessons: lessons,
+            closingSteps: closingSteps,
+            items: lessons.length ? lessons.concat(closingSteps) : [],
+            name: 'Story Hour Academy: Closing the Gaps after the Placement Game',
+            description: 'Custom Story Hour Academy curriculum covering every lesson needed from the Placement Game, in curriculum order. Free and public domain at storyhouracademy.org.',
+            fileName: 'story-hour-academy-closing-the-gaps-placement.csv'
+        };
+    }
+
+    function finalCloseTheGapsToCsv(plan) {
+        var rows = [
+            csvRow(['Name', plan.name]),
+            csvRow(['Description', plan.description]),
+            csvRow(['Publisher', 'Story Hour Academy']),
+            csvRow(['Grade Level', 'Any']),
+            csvRow(['Link', 'https://www.storyhouracademy.org/placement']),
+            '',
+            csvRow(['Title', 'Description', 'Action', 'URL'])
+        ];
+        plan.items.forEach(function (item) {
+            rows.push(csvRow([item.title, item.description, 'Do', item.url]));
+        });
+        return rows.join('\r\n') + '\r\n';
+    }
+
+    function renderFinalCloseTheGaps(container, state) {
+        if (!container) return;
+        // Desktop & laptop only — hide on phones and tablets (iPad/iPhone/Android)
+        if (isTouchMobileOrTablet()) {
+            container.innerHTML = '';
+            return;
+        }
+
+        var plan = buildFinalCloseTheGapsPlan(state);
+        var html = '<h2 class="close-gaps-title" id="finalCloseGapsTitle">Close the Gaps</h2>';
+
+        if (plan.allCorrect) {
+            html += '<p>Every tested answer was right, so there are no gaps to close! ' +
+                'Your student has mastered all tested phonograms and syllable types.</p>' +
+                '<p>If your student hasn\'t covered it yet, the one untestable lesson in the course is ' +
+                '<a href="/lesson-81">Lesson 81: The Schwa Sound</a>.</p>';
+            container.innerHTML = html;
+            return;
+        }
+
+        var count = plan.lessons.length;
+        var ending = plan.closingSteps.map(function (s) { return s.title; }).join(' and ') + '.';
+        html += '<p>Here is a complete plan made from your placement results. It gathers all ' +
+            (count === 1 ? '1 lesson' : count + ' lessons') +
+            ' your student still needs across the curriculum, then ends with the ' + escapeHtml(ending) + '</p>' +
+            '<ol class="close-gaps-list">' + plan.items.map(function (item) {
+                return '<li class="close-gaps-item close-gaps-' + item.kind + '">' +
+                    '<a href="/' + escapeHtml(item.slug) + '">' + escapeHtml(item.title) + '</a></li>';
+            }).join('') + '</ol>' +
+            '<div class="close-gaps-actions"><button type="button" class="primary-button close-gaps-download">' +
+            '<i class="fas fa-download"></i> Download the Plan</button></div>' +
+            '<h3 class="close-gaps-subtitle">Use it free in Lesson Hollow</h3>' +
+            '<p><a href="https://lessonhollow.com" target="_blank" rel="noopener">Lesson Hollow</a> ' +
+            'turns this plan into a daily checklist for your child.</p>' +
+            '<ol class="close-gaps-steps">' +
+            '<li>Download the plan. It is a small spreadsheet file, called a comma-separated values (CSV) file.</li>' +
+            '<li>Sign up free at <a href="https://lessonhollow.com" target="_blank" rel="noopener">lessonhollow.com</a>. No credit card needed.</li>' +
+            '<li>Switch to your child\'s Player View, open Curriculums, click New Curriculum, choose the CSV Upload tab, and add the file.</li>' +
+            '<li>Enroll your child. Their first curriculum is free.</li>' +
+            '</ol>' +
+            '<p class="close-gaps-note">This plan is made right here in your browser. Nothing about your student is saved or sent anywhere.</p>';
+
+        container.innerHTML = html;
+        var btn = container.querySelector('.close-gaps-download');
+        if (btn) {
+            btn.addEventListener('click', function () {
+                var blob = new Blob([finalCloseTheGapsToCsv(plan)], { type: 'text/csv;charset=utf-8' });
+                triggerBlobDownload(blob, plan.fileName);
+            });
+        }
     }
 
     // ------------------------------------------------------------
@@ -939,6 +1104,7 @@
         var stageProgressLabel = document.getElementById('stageProgressLabel');
         var stageStones = document.getElementById('stageStones');
         var soundPlayBtn = document.getElementById('soundPlayBtn');
+        var syllablePromptPill = document.getElementById('syllablePromptPill');
         var soundHint = document.getElementById('soundHint');
         var choicesGrid = document.getElementById('choicesGrid');
 
@@ -960,6 +1126,7 @@
         var saveScreenshotBtn = document.getElementById('saveScreenshotBtn');
         var continueNextUnitBtn = document.getElementById('continueNextUnitBtn');
         var screenshotToast = document.getElementById('screenshotToast');
+        var resultsSectionTitle = document.getElementById('resultsSectionTitle');
         var resultsPhonogramGrid = document.getElementById('resultsPhonogramGrid');
         var resultsLessonsBox = document.getElementById('resultsLessonsBox');
         var resultsFinalBtn = document.getElementById('resultsFinalBtn');
@@ -976,6 +1143,7 @@
         var finalScreenshotToast = document.getElementById('finalScreenshotToast');
         var finalSummaryBox = document.getElementById('finalSummaryBox');
         var finalUnitsList = document.getElementById('finalUnitsList');
+        var finalCloseTheGaps = document.getElementById('finalCloseTheGaps');
         var finalBackToHubBtn = document.getElementById('finalBackToHubBtn');
 
         // Active session timers & guards
@@ -1370,6 +1538,7 @@
         }
 
         function playQuestionAudio(item) {
+            var isSyllable = activeUnit && activeUnit.kind === 'syllable';
             soundPlayBtn.classList.remove('needs-tap');
             soundHint.textContent = 'Listening...';
             AudioEngine.playUrl(item.audioUrl, {
@@ -1378,12 +1547,14 @@
                 },
                 onEnd: function () {
                     soundPlayBtn.classList.remove('is-playing');
-                    soundHint.textContent = 'Tap the matching letter, or tap play to hear again';
+                    soundHint.textContent = isSyllable
+                        ? 'Tap the word with this syllable type, or tap play to hear again'
+                        : 'Tap the matching letter, or tap play to hear again';
                 },
                 onBlocked: function () {
                     soundPlayBtn.classList.remove('is-playing');
                     soundPlayBtn.classList.add('needs-tap');
-                    soundHint.textContent = 'Tap the big play button to hear the sound';
+                    soundHint.textContent = 'Tap the big play button to hear the prompt';
                 },
                 onError: function () {
                     soundPlayBtn.classList.remove('is-playing');
@@ -1405,12 +1576,22 @@
                 uState.completedAt = uState.completedAt || new Date().toISOString();
                 state.units[unit.id] = uState;
                 saveState(state);
-                showResults(unit);
+                handleUnitFinished(unit);
                 return;
             }
 
             var item = unit.items[uState.currentIndex];
             renderProgressStones(unit, uState.currentIndex);
+
+            if (syllablePromptPill) {
+                if (unit.kind === 'syllable' && item.syllableLabel) {
+                    syllablePromptPill.textContent = 'Find the ' + item.syllableLabel;
+                    syllablePromptPill.style.display = 'inline-flex';
+                } else {
+                    syllablePromptPill.textContent = '';
+                    syllablePromptPill.style.display = 'none';
+                }
+            }
 
             // Reuse saved choices if returning to the same question; otherwise build & save them
             var validSaved = Array.isArray(uState.currentChoices) &&
@@ -1433,7 +1614,7 @@
                 tile.type = 'button';
                 tile.className = 'phonogram-tile' + getLengthClass(choiceItem.display);
                 tile.dataset.phonogramId = choiceItem.id;
-                tile.setAttribute('aria-label', 'Phonogram ' + choiceItem.display);
+                tile.setAttribute('aria-label', (unit.kind === 'syllable' ? 'Word ' : 'Phonogram ') + choiceItem.display);
                 tile.innerHTML = '<span class="tile-glyph">' + choiceItem.display + '</span>';
 
                 tile.addEventListener('click', function () {
@@ -1446,7 +1627,7 @@
             if (autoPlay) {
                 playQuestionAudio(item);
             } else {
-                soundHint.textContent = 'Tap the big play button to hear the sound';
+                soundHint.textContent = 'Tap the big play button to hear the prompt';
             }
         }
 
@@ -1550,12 +1731,12 @@
         // --------------------------------------------------------
         // 5-Second Teaching Animation on Missed Answer
         // --------------------------------------------------------
-        function triggerTeachVoice(item) {
+        function triggerTeachVoice(item, customUrl) {
             teachHeroTile.classList.remove('is-pulse');
             void teachHeroTile.offsetWidth; // restart CSS animation cleanly
             teachHeroTile.classList.add('is-pulse');
 
-            AudioEngine.playUrl(item.audioUrl, {
+            AudioEngine.playUrl(customUrl || item.audioUrl, {
                 onStart: function () {
                     teachHeroWrap.classList.add('is-speaking');
                 },
@@ -1571,25 +1752,44 @@
             });
         }
 
+        function renderHighlightedWordHtml(item) {
+            if (!Array.isArray(item.highlightParts)) return escapeHtml(item.display);
+            return item.highlightParts.map(function (part) {
+                if (Array.isArray(part)) {
+                    return '<span class="teach-highlight">' + escapeHtml(part[0]) + '</span>';
+                }
+                return escapeHtml(part);
+            }).join('');
+        }
+
         function runFiveSecondTeachingAnimation(item, isUnitFinishedAfter) {
             currentTeachingItem = item;
-            teachHeroGlyph.textContent = item.display;
+            var isSyllable = !!item.syllableLabel;
+
+            if (isSyllable) {
+                teachHeroGlyph.innerHTML = renderHighlightedWordHtml(item);
+                teachCaption.textContent = '"' + item.display + '" has a ' + item.syllableLabel;
+                teachSubcaption.textContent = item.teachRule || 'Tap the tile to hear the word again';
+            } else {
+                teachHeroGlyph.textContent = item.display;
+                teachCaption.textContent = 'This is "' + item.display + '"';
+                teachSubcaption.textContent = (item.ipa === 'Multi-sound' ? 'Listen to the sounds' : 'Sound: ' + item.ipa) +
+                    '  •  Tap the tile to hear again';
+            }
+
             teachHeroTile.className = 'teach-hero-tile' + getLengthClass(item.display);
-            teachCaption.textContent = 'This is "' + item.display + '"';
-            teachSubcaption.textContent = (item.ipa === 'Multi-sound' ? 'Listen to the sounds' : 'Sound: ' + item.ipa) +
-                '  •  Tap the tile to hear again';
             teachTimerFill.style.width = '100%';
             teachTimerCount.textContent = '5s';
 
             teachOverlay.classList.add('is-active');
 
-            // Play the correct phonogram sound immediately and again halfway through
-            triggerTeachVoice(item);
+            // Play the prompt audio immediately, and halfway through replay the word (for Unit 6) or phonogram sound
+            triggerTeachVoice(item, item.audioUrl);
             schedule(function () {
                 if (currentTeachingItem === item) {
-                    triggerTeachVoice(item);
+                    triggerTeachVoice(item, item.wordAudioUrl || item.audioUrl);
                 }
-            }, TEACH_REPLAY_AT_MS);
+            }, isSyllable ? 2200 : TEACH_REPLAY_AT_MS);
 
             var startTime = performance.now();
 
@@ -1638,8 +1838,15 @@
 
             resultsUnitTag.textContent = 'Unit ' + unit.number + ' • ' + unit.title;
             resultsHeading.textContent = missed.length === 0
-                ? 'Wonderful Work! Every Sound Mastered!'
+                ? (unit.kind === 'syllable'
+                    ? 'Wonderful Work! Every Syllable Type Mastered!'
+                    : 'Wonderful Work! Every Sound Mastered!')
                 : 'Unit ' + unit.number + ' Complete!';
+            if (resultsSectionTitle) {
+                resultsSectionTitle.textContent = unit.kind === 'syllable'
+                    ? 'Syllable Type Results (in Curriculum Order)'
+                    : 'Phonogram Results (in Curriculum Order)';
+            }
             resultsScoreBadge.textContent = correctCount + ' / ' + total + ' Mastered';
             resultsDate.textContent = 'Completed ' + formatDisplayDate(uState.completedAt);
             playUnitAgainBtn.innerHTML = '<i class="fas fa-rotate-right"></i> Play Unit ' + unit.number + ' Again';
@@ -1698,7 +1905,7 @@
                 if (item) {
                     tile.addEventListener('click', function () {
                         AudioEngine.unlock();
-                        AudioEngine.playUrl(item.audioUrl);
+                        AudioEngine.playUrl(item.wordAudioUrl || item.audioUrl);
                     });
                 }
 
@@ -1740,7 +1947,7 @@
 
             var allUnitsPerfect = summary.completedUnits === summary.totalUnits && summary.missedLessons.length === 0;
             finalResultsHeading.textContent = allUnitsPerfect
-                ? 'Amazing! All 75 Phonograms Mastered!'
+                ? 'Amazing! Every Unit Mastered!'
                 : 'Placement Complete!';
             finalScoreBadge.textContent = summary.totalCorrect + ' / ' + summary.totalTested + ' Mastered';
             finalUnitsBadge.textContent = summary.completedUnits + ' of ' + summary.totalUnits + ' Units Completed';
@@ -1753,20 +1960,20 @@
                 finalRecommendedLink.innerHTML =
                     'Start ' + firstLesson.title + ' <i class="fas fa-arrow-right"></i>';
             } else {
-                finalRecommendedLink.href = '/unit-6';
+                finalRecommendedLink.href = '/lesson-81';
                 finalRecommendedLink.innerHTML =
-                    'Explore Unit 6: Syllable Types <i class="fas fa-arrow-right"></i>';
+                    'Explore Lesson 81: The Schwa Sound <i class="fas fa-arrow-right"></i>';
             }
 
             // Summary / lessons to practice box
             finalSummaryBox.className = 'results-lessons-box' + (summary.missedLessons.length === 0 ? ' is-all-correct' : '');
             if (summary.missedLessons.length === 0) {
                 finalSummaryBox.innerHTML =
-                    '<h3 class="results-section-title">Every Tested Phonogram Mastered!</h3>' +
+                    '<h3 class="results-section-title">Every Tested Skill Mastered!</h3>' +
                     '<p class="results-section-hint" style="margin-bottom:0">' +
                         (summary.completedUnits === summary.totalUnits
-                            ? 'Your student recognized all ' + summary.totalTested + ' phonograms across every unit. Next up in Story Hour Academy: Unit 6 (Syllable Types) and Unit 7 (The Schwa Sound).'
-                            : 'Your student mastered every phonogram tested so far! You can test any remaining units below or save a screenshot of these results.') +
+                            ? 'Your student mastered all ' + summary.totalTested + ' phonograms and syllable words across every unit. The one untestable lesson left in Story Hour Academy is Lesson 81 (The Schwa Sound).'
+                            : 'Your student mastered every item tested so far! You can test any remaining units below or save a screenshot of these results.') +
                     '</p>';
             } else {
                 var firstMissed = summary.missedLessons[0];
@@ -1844,7 +2051,7 @@
                         if (item) {
                             pill.addEventListener('click', function () {
                                 AudioEngine.unlock();
-                                AudioEngine.playUrl(item.audioUrl);
+                                AudioEngine.playUrl(item.wordAudioUrl || item.audioUrl);
                             });
                         }
                         pillsWrap.appendChild(pill);
@@ -1859,6 +2066,9 @@
 
                 finalUnitsList.appendChild(card);
             });
+
+            // Desktop / laptop only "Close the Gaps" full-curriculum plan at bottom of Final Results
+            renderFinalCloseTheGaps(finalCloseTheGaps, state);
         }
 
         // --------------------------------------------------------
@@ -1875,7 +2085,7 @@
         teachHeroTile.addEventListener('click', function () {
             if (!currentTeachingItem) return;
             AudioEngine.unlock();
-            triggerTeachVoice(currentTeachingItem);
+            triggerTeachVoice(currentTeachingItem, currentTeachingItem.wordAudioUrl || currentTeachingItem.audioUrl);
         });
 
         exitStageBtn.addEventListener('click', function () {

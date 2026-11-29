@@ -772,6 +772,21 @@ body.placement-playing {
     50% { transform: scale(1.07); box-shadow: 0 0 0 12px rgba(232, 155, 56, 0.15), 0 8px 0 var(--pl-teal-deep), 0 18px 30px rgba(11, 93, 86, 0.32); }
 }
 
+.syllable-prompt-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--pl-honey-pale);
+    color: var(--pl-ink);
+    border: 2px solid #eab962;
+    border-radius: 999px;
+    padding: 0.42rem 1.25rem;
+    font-family: var(--pl-serif-font);
+    font-size: clamp(1.1rem, 2.8vmin, 1.45rem);
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(191, 109, 27, 0.14);
+}
+
 .sound-hint {
     font-family: var(--pl-tile-font);
     font-size: clamp(0.95rem, 2vmin, 1.1rem);
@@ -865,6 +880,14 @@ body.placement-playing {
 
 .phonogram-tile.is-len-4 {
     font-size: clamp(1.9rem, 6vmin, 3.1rem);
+}
+
+.phonogram-tile.is-len-5 {
+    font-size: clamp(1.65rem, 5.2vmin, 2.7rem);
+}
+
+.phonogram-tile.is-len-6 {
+    font-size: clamp(1.45rem, 4.6vmin, 2.35rem);
 }
 
 .phonogram-tile:hover:not(:disabled) {
@@ -1106,6 +1129,22 @@ body.placement-playing {
 
 .teach-hero-tile.is-len-4 {
     font-size: clamp(2.6rem, 8vmin, 3.7rem);
+}
+
+.teach-hero-tile.is-len-5 {
+    font-size: clamp(2.15rem, 6.6vmin, 3.05rem);
+}
+
+.teach-hero-tile.is-len-6 {
+    font-size: clamp(1.85rem, 5.6vmin, 2.65rem);
+}
+
+.teach-highlight {
+    color: #fffef9;
+    text-decoration: underline;
+    text-decoration-color: #fffef9;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 6px;
 }
 
 .teach-hero-tile.is-pulse {
@@ -1621,6 +1660,23 @@ body.placement-playing {
     font-size: 0.92rem;
     color: var(--pl-ink-soft);
     margin: 0;
+}
+
+/* Desktop & laptop only Close the Gaps styling on Final Results */
+.desktop-only-close-gaps {
+    max-width: 100%;
+    margin: 0;
+    background: var(--pl-paper);
+    border: 2px solid var(--pl-border);
+    border-top: 5px solid var(--pl-teal);
+    border-radius: var(--pl-radius-lg);
+    box-shadow: 0 10px 28px rgba(51, 37, 26, 0.08);
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 900px) {
+    .desktop-only-close-gaps {
+        display: none !important;
+    }
 }
 
 /* ============================================================

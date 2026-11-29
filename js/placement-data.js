@@ -1,15 +1,17 @@
 /*
  * Story Hour Academy — Placement Game Curriculum Data
  *
- * All 75 phonograms across Units 1, 2, 3, 4, 5, 8, and 9 in the exact order
- * taught in the curriculum. Shared-sound phonograms carry a `soundGroup` key so
- * multiple-choice distractors never share the same sound as the target item.
+ * All 75 phonograms (Units 1, 2, 3, 4, 5, 8, 9) plus Unit 6 (Syllable Types)
+ * in the exact order taught in the curriculum. Shared-sound phonograms carry a
+ * `soundGroup` key, and syllable words carry `containsTypes`, so multiple-choice
+ * distractors are always unambiguous.
  */
 (function (root) {
     'use strict';
 
     var S3 = 'https://storyhouracademy.s3.us-east-1.amazonaws.com/';
     var S3_SOUNDS = S3 + 'sounds/';
+    var S3_WORDS = S3 + 'words/';
 
     var PLACEMENT_DATA = {
         instructionsAudioUrl: S3 + 'test1instructions.mp3',
@@ -113,6 +115,209 @@
                     { id: 'g', display: 'g', ipa: '/g/, /dʒ/', lessonNumber: 66, lessonTitle: 'Lesson 66: Letter g', lessonUrl: '/lesson-66', audioUrl: S3 + 'g.mp3', confusables: ['c', 's', 'x'] },
                     { id: 's', display: 's', ipa: '/s/, /z/', lessonNumber: 67, lessonTitle: 'Lesson 67: Letter s', lessonUrl: '/lesson-67', audioUrl: S3 + 's.mp3', confusables: ['c', 'x', 'g'] },
                     { id: 'x', display: 'x', ipa: '/ks/, /gz/, /z/', lessonNumber: 68, lessonTitle: 'Lesson 68: Letter x', lessonUrl: '/lesson-68', audioUrl: S3 + 'x.mp3', confusables: ['s', 'c', 'g'] }
+                ]
+            },
+            {
+                id: 'unit-6',
+                number: 6,
+                title: 'Syllable Types',
+                subtitle: '6 syllable types across 12 words: closed, open, consonant-le, r-controlled, vowel-consonant-e, vowel team',
+                kind: 'syllable',
+                status: 'ready',
+                unitUrl: '/unit-6',
+                items: [
+                    {
+                        id: 'closed-pan',
+                        display: 'pan',
+                        ipa: 'Closed',
+                        syllableType: 'closed',
+                        syllableLabel: 'Closed Syllable',
+                        containsTypes: ['closed'],
+                        highlightParts: ['p', ['an']],
+                        teachRule: 'A vowel closed in by a consonant makes a short sound.',
+                        lessonNumber: 73,
+                        lessonTitle: 'Lesson 73: Closed Syllables',
+                        lessonUrl: '/lesson-73',
+                        audioUrl: S3_WORDS + 'closed-syllable.mp3',
+                        wordAudioUrl: S3_WORDS + 'pan.mp3',
+                        confusables: ['vce-bake', 'open-he', 'team-sail']
+                    },
+                    {
+                        id: 'closed-shack',
+                        display: 'shack',
+                        ipa: 'Closed',
+                        syllableType: 'closed',
+                        syllableLabel: 'Closed Syllable',
+                        containsTypes: ['closed'],
+                        highlightParts: ['sh', ['ack']],
+                        teachRule: 'A vowel closed in by a consonant makes a short sound.',
+                        lessonNumber: 73,
+                        lessonTitle: 'Lesson 73: Closed Syllables',
+                        lessonUrl: '/lesson-73',
+                        audioUrl: S3_WORDS + 'closed-syllable.mp3',
+                        wordAudioUrl: S3_WORDS + 'shack.mp3',
+                        confusables: ['r-bird', 'vce-late', 'team-stay']
+                    },
+                    {
+                        id: 'open-he',
+                        display: 'he',
+                        ipa: 'Open',
+                        syllableType: 'open',
+                        syllableLabel: 'Open Syllable',
+                        containsTypes: ['open'],
+                        highlightParts: ['h', ['e']],
+                        teachRule: 'Ends in one vowel that says its long sound.',
+                        lessonNumber: 74,
+                        lessonTitle: 'Lesson 74: Open Syllables',
+                        lessonUrl: '/lesson-74',
+                        audioUrl: S3_WORDS + 'open-syllable.mp3',
+                        wordAudioUrl: S3_WORDS + 'he.mp3',
+                        confusables: ['closed-pan', 'team-stay', 'vce-late']
+                    },
+                    {
+                        id: 'open-so',
+                        display: 'so',
+                        ipa: 'Open',
+                        syllableType: 'open',
+                        syllableLabel: 'Open Syllable',
+                        containsTypes: ['open'],
+                        highlightParts: ['s', ['o']],
+                        teachRule: 'Ends in one vowel that says its long sound.',
+                        lessonNumber: 74,
+                        lessonTitle: 'Lesson 74: Open Syllables',
+                        lessonUrl: '/lesson-74',
+                        audioUrl: S3_WORDS + 'open-syllable.mp3',
+                        wordAudioUrl: S3_WORDS + 'so.mp3',
+                        confusables: ['closed-shack', 'r-fern', 'vce-bake']
+                    },
+                    {
+                        id: 'cle-bubble',
+                        display: 'bubble',
+                        ipa: 'Consonant-le',
+                        syllableType: 'consonant-le',
+                        syllableLabel: 'Consonant-le Syllable',
+                        containsTypes: ['closed', 'consonant-le'],
+                        highlightParts: ['bub·', ['ble']],
+                        teachRule: 'Ends with a consonant followed by le.',
+                        lessonNumber: 75,
+                        lessonTitle: 'Lesson 75: Consonant-LE Syllables',
+                        lessonUrl: '/lesson-75',
+                        audioUrl: S3_WORDS + 'consonant-le-syllable.mp3',
+                        wordAudioUrl: S3_WORDS + 'bubble.mp3',
+                        confusables: ['vce-bake', 'vce-late', 'closed-shack']
+                    },
+                    {
+                        id: 'cle-apple',
+                        display: 'apple',
+                        ipa: 'Consonant-le',
+                        syllableType: 'consonant-le',
+                        syllableLabel: 'Consonant-le Syllable',
+                        containsTypes: ['closed', 'consonant-le'],
+                        highlightParts: ['ap·', ['ple']],
+                        teachRule: 'Ends with a consonant followed by le.',
+                        lessonNumber: 75,
+                        lessonTitle: 'Lesson 75: Consonant-LE Syllables',
+                        lessonUrl: '/lesson-75',
+                        audioUrl: S3_WORDS + 'consonant-le-syllable.mp3',
+                        wordAudioUrl: S3_WORDS + 'apple.mp3',
+                        confusables: ['vce-late', 'team-sail', 'closed-pan']
+                    },
+                    {
+                        id: 'r-bird',
+                        display: 'bird',
+                        ipa: 'R-Controlled',
+                        syllableType: 'r-controlled',
+                        syllableLabel: 'R-Controlled Syllable',
+                        containsTypes: ['r-controlled'],
+                        highlightParts: ['b', ['ir'], 'd'],
+                        teachRule: 'A vowel followed by r changes the vowel sound.',
+                        lessonNumber: 76,
+                        lessonTitle: 'Lesson 76: R-Controlled Syllables',
+                        lessonUrl: '/lesson-76',
+                        audioUrl: S3_WORDS + 'r-controlled-syllable.mp3',
+                        wordAudioUrl: S3_WORDS + 'bird.mp3',
+                        confusables: ['closed-pan', 'team-sail', 'cle-bubble']
+                    },
+                    {
+                        id: 'r-fern',
+                        display: 'fern',
+                        ipa: 'R-Controlled',
+                        syllableType: 'r-controlled',
+                        syllableLabel: 'R-Controlled Syllable',
+                        containsTypes: ['r-controlled'],
+                        highlightParts: ['f', ['er'], 'n'],
+                        teachRule: 'A vowel followed by r changes the vowel sound.',
+                        lessonNumber: 76,
+                        lessonTitle: 'Lesson 76: R-Controlled Syllables',
+                        lessonUrl: '/lesson-76',
+                        audioUrl: S3_WORDS + 'r-controlled-syllable.mp3',
+                        wordAudioUrl: S3_WORDS + 'fern.mp3',
+                        confusables: ['closed-shack', 'vce-bake', 'team-stay']
+                    },
+                    {
+                        id: 'vce-bake',
+                        display: 'bake',
+                        ipa: 'V-C-e',
+                        syllableType: 'vowel-consonant-e',
+                        syllableLabel: 'Vowel-Consonant-e Syllable',
+                        containsTypes: ['vowel-consonant-e'],
+                        highlightParts: ['b', ['a'], 'k', ['e']],
+                        teachRule: 'Vowel + consonant + silent e makes the vowel long.',
+                        lessonNumber: 77,
+                        lessonTitle: 'Lesson 77: Vowel-Consonant-E Syllables',
+                        lessonUrl: '/lesson-77',
+                        audioUrl: S3_WORDS + 'vowel-consonant-e-syllable.mp3',
+                        wordAudioUrl: S3_WORDS + 'bake.mp3',
+                        confusables: ['cle-bubble', 'team-sail', 'closed-pan']
+                    },
+                    {
+                        id: 'vce-late',
+                        display: 'late',
+                        ipa: 'V-C-e',
+                        syllableType: 'vowel-consonant-e',
+                        syllableLabel: 'Vowel-Consonant-e Syllable',
+                        containsTypes: ['vowel-consonant-e'],
+                        highlightParts: ['l', ['a'], 't', ['e']],
+                        teachRule: 'Vowel + consonant + silent e makes the vowel long.',
+                        lessonNumber: 77,
+                        lessonTitle: 'Lesson 77: Vowel-Consonant-E Syllables',
+                        lessonUrl: '/lesson-77',
+                        audioUrl: S3_WORDS + 'vowel-consonant-e-syllable.mp3',
+                        wordAudioUrl: S3_WORDS + 'late.mp3',
+                        confusables: ['cle-apple', 'team-stay', 'open-he']
+                    },
+                    {
+                        id: 'team-sail',
+                        display: 'sail',
+                        ipa: 'Vowel Team',
+                        syllableType: 'vowel-team',
+                        syllableLabel: 'Vowel Team Syllable',
+                        containsTypes: ['vowel-team'],
+                        highlightParts: ['s', ['ai'], 'l'],
+                        teachRule: 'Two vowels team up together to make a vowel sound.',
+                        lessonNumber: 78,
+                        lessonTitle: 'Lesson 78: Vowel Team Syllables',
+                        lessonUrl: '/lesson-78',
+                        audioUrl: S3_WORDS + 'vowel-team-syllable.mp3',
+                        wordAudioUrl: S3_WORDS + 'sail.mp3',
+                        confusables: ['vce-bake', 'closed-shack', 'r-bird']
+                    },
+                    {
+                        id: 'team-stay',
+                        display: 'stay',
+                        ipa: 'Vowel Team',
+                        syllableType: 'vowel-team',
+                        syllableLabel: 'Vowel Team Syllable',
+                        containsTypes: ['vowel-team'],
+                        highlightParts: ['st', ['ay']],
+                        teachRule: 'Two vowels team up together to make a vowel sound.',
+                        lessonNumber: 78,
+                        lessonTitle: 'Lesson 78: Vowel Team Syllables',
+                        lessonUrl: '/lesson-78',
+                        audioUrl: S3_WORDS + 'vowel-team-syllable.mp3',
+                        wordAudioUrl: S3_WORDS + 'stay.mp3',
+                        confusables: ['open-so', 'vce-late', 'r-fern']
+                    }
                 ]
             },
             {
