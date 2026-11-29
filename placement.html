@@ -13,12 +13,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/fonts.css?v=1">
     <link rel="stylesheet" href="/css/styles.css?v=2">
-    <link rel="stylesheet" href="/css/placement.css?v=4">
+    <link rel="stylesheet" href="/css/placement.css?v=5">
 
     <!-- Site & Placement Scripts -->
     <script src="/js/script.js" defer></script>
-    <script src="/js/placement-data.js?v=4" defer></script>
-    <script src="/js/placement.js?v=4" defer></script>
+    <script src="/js/placement-data.js?v=5" defer></script>
+    <script src="/js/placement.js?v=5" defer></script>
 
     <!-- Open Graph -->
     <meta property="og:title" content="Placement Game | Story Hour Academy">
@@ -125,6 +125,57 @@
                     <button id="backToHubBtn" type="button" class="pl-btn pl-btn-ghost">
                         <i class="fas fa-arrow-left"></i> Back to Placement Home
                     </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             SCREEN 4: FINAL PLACEMENT RESULTS (END OF UNIT 9)
+             ============================================================ -->
+        <section id="finalResultsScreen" class="placement-screen" aria-labelledby="finalResultsHeading">
+            <div class="results-shell">
+                <div class="results-card">
+                    <div class="results-banner final-results-banner">
+                        <div class="results-stars" aria-hidden="true">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-trophy"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="results-unit-tag">Story Hour Academy &bull; Final Placement Results</span>
+                        <h1 id="finalResultsHeading" class="results-heading">Placement Complete!</h1>
+                        <div class="results-score-row">
+                            <span id="finalScoreBadge" class="results-score-badge">0 / 75 Mastered</span>
+                            <span id="finalUnitsBadge" class="final-units-pill">0 of 7 Units</span>
+                        </div>
+                        <p id="finalResultsDate" class="results-date"></p>
+                    </div>
+
+                    <div class="results-actions-bar">
+                        <button id="saveFinalScreenshotBtn" type="button" class="pl-btn pl-btn-honey">
+                            <i class="fas fa-camera"></i> Save Final Results Screenshot
+                        </button>
+                        <a id="finalRecommendedLink" href="/unit-1" class="pl-btn pl-btn-primary">
+                            Start Recommended Lesson <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <p id="finalScreenshotToast" class="screenshot-toast" role="status" aria-live="polite"></p>
+                    </div>
+
+                    <div class="results-body">
+                        <div id="finalSummaryBox" class="results-lessons-box" style="margin-top:0; margin-bottom:1.75rem;"></div>
+
+                        <h2 class="results-section-title">Unit-by-Unit Breakdown</h2>
+                        <p class="results-section-hint">Tap any phonogram pill to hear its sound again, or open any unit to replay.</p>
+                        <div id="finalUnitsList" class="final-units-list"></div>
+                    </div>
+                </div>
+
+                <div class="results-footer-actions">
+                    <button id="finalBackToHubBtn" type="button" class="pl-btn pl-btn-outline">
+                        <i class="fas fa-arrow-left"></i> Back to Placement Home
+                    </button>
+                    <a href="/tests" class="pl-btn pl-btn-ghost">
+                        <i class="fas fa-list"></i> All Classic Tests
+                    </a>
                 </div>
             </div>
         </section>

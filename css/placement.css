@@ -1447,6 +1447,176 @@ body.placement-playing {
 }
 
 /* ============================================================
+   SCREEN 4: FINAL PLACEMENT RESULTS
+   ============================================================ */
+.final-results-banner {
+    background: linear-gradient(135deg, #e7f8f5 0%, #fdf8e2 48%, #f8df9c 100%);
+}
+
+.final-units-pill {
+    display: inline-flex;
+    align-items: center;
+    background: var(--pl-honey-pale);
+    color: var(--pl-honey-deep);
+    border: 2px solid #eab962;
+    font-family: var(--pl-tile-font);
+    font-weight: 800;
+    font-size: 1.05rem;
+    padding: 0.45rem 1.05rem;
+    border-radius: 999px;
+}
+
+.final-units-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.final-unit-card {
+    background: var(--pl-cream);
+    border: 2px solid var(--pl-border);
+    border-radius: var(--pl-radius-md);
+    padding: 1.15rem 1.25rem;
+}
+
+.final-unit-card.is-perfect {
+    background: #f3f9ee;
+    border-color: #b7d39e;
+}
+
+.final-unit-card.is-not-started {
+    opacity: 0.78;
+}
+
+.final-unit-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-bottom: 0.75rem;
+}
+
+.final-unit-title-group {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.final-unit-num {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--pl-teal-mid);
+}
+
+.final-unit-name {
+    font-family: var(--pl-serif-font);
+    font-size: 1.18rem;
+    color: var(--pl-ink);
+    margin: 0;
+}
+
+.final-unit-right {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.final-unit-score {
+    font-family: var(--pl-tile-font);
+    font-weight: 800;
+    font-size: 0.92rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 1.5px solid var(--pl-border);
+    color: var(--pl-ink);
+}
+
+.final-unit-card.is-perfect .final-unit-score {
+    background: var(--pl-sage-deep);
+    border-color: var(--pl-sage-deep);
+    color: #fff;
+}
+
+.final-unit-action {
+    font-family: var(--pl-tile-font);
+    font-weight: 800;
+    font-size: 0.84rem;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--pl-teal);
+    background: #fff;
+    color: var(--pl-teal-deep);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.final-unit-action:hover {
+    background: var(--pl-teal);
+    color: #fff;
+}
+
+.final-phonogram-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.final-ph-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--pl-border);
+    font-family: var(--pl-tile-font);
+    font-weight: 800;
+    font-size: 1.05rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 120ms ease;
+}
+
+.final-ph-pill:hover {
+    transform: translateY(-1px);
+}
+
+.final-ph-pill.is-correct {
+    background: var(--pl-sage-pale);
+    border-color: #9dc27e;
+    color: var(--pl-ink);
+}
+
+.final-ph-pill.is-missed {
+    background: var(--pl-terracotta-pale);
+    border-color: #e7a07d;
+    color: #9b3d15;
+}
+
+.final-ph-pill .ph-mark {
+    font-size: 0.78rem;
+}
+
+.final-ph-pill.is-correct .ph-mark {
+    color: var(--pl-sage-deep);
+}
+
+.final-ph-pill.is-missed .ph-mark {
+    color: var(--pl-terracotta);
+}
+
+.final-unit-empty {
+    font-size: 0.92rem;
+    color: var(--pl-ink-soft);
+    margin: 0;
+}
+
+/* ============================================================
    RESPONSIVE BREAKPOINTS
    ============================================================ */
 @media (max-width: 780px) {

@@ -617,10 +617,7 @@
         }, 4000);
     }
 
-    function saveResultsScreenshot(unit, unitState, onStatus) {
-        var canvas = renderResultsCanvas(unit, unitState);
-        var fileName = 'story-hour-academy-' + unit.id + '-results-' + formatFileDate(unitState.completedAt) + '.png';
-
+    function saveCanvasAsPng(canvas, fileName, shareTitle, shareText, onStatus) {
         var handleBlob = function (blob) {
             if (!blob) {
                 if (onStatus) onStatus('Could not create the screenshot image. Please try again.');
@@ -634,8 +631,8 @@
                     if (navigator.canShare({ files: [file] })) {
                         navigator.share({
                             files: [file],
-                            title: 'Story Hour Academy — Unit ' + unit.number + ' Results',
-                            text: 'Unit ' + unit.number + ': ' + unit.title + ' placement results'
+                            title: shareTitle,
+                            text: shareText
                         }).then(function () {
                             if (onStatus) onStatus('Screenshot saved!');
                         }).catch(function (err) {
@@ -660,7 +657,6 @@
         if (canvas.toBlob) {
             canvas.toBlob(handleBlob, 'image/png');
         } else {
-            // Very old browser fallback
             var dataUrl = canvas.toDataURL('image/png');
             var link = document.createElement('a');
             link.href = dataUrl;
@@ -670,6 +666,245 @@
             document.body.removeChild(link);
             if (onStatus) onStatus('Screenshot saved as ' + fileName);
         }
+    }
+
+    function saveResultsScreenshot(unit, unitState, onStatus) {
+        var canvas = renderResultsCanvas(unit, unitState);
+        var fileName = 'story-hour-academy-' + unit.id + '-results-' + formatFileDate(unitState.completedAt) + '.png';
+        saveCanvasAsPng(
+            canvas,
+            fileName,
+            'Story Hour Academy — Unit ' + unit.number + ' Results',
+            'Unit ' + unit.number + ': ' + unit.title + ' placement results',
+            onStatus
+        );
+    }
+
+    function computeFinalSummary(state) {
+        var totalTested = 0;
+        var totalCorrect = 0;
+        var completedUnits = 0;
+        var allMissed = [];
+        var unitRows = [];
+
+        DATA.units.forEach(function (u) {
+            var us = getUnitState(state, u);
+            var res = us.results || [];
+            var correct = res.filter(function (r) { return r.correct; }).length;
+            var missed = res.filter(function (r) { return !r.correct; });
+            if (us.completed) completedUnits += 1;
+            if (res.length > 0) {
+                totalTested += res.length;
+                totalCorrect += correct;
+                missed.forEach(function (m) { allMissed.push(m); });
+            }
+            unitRows.push({
+                unit: u,
+                state: us,
+                correct: correct,
+                total: u.items.length,
+                missed: missed
+            });
+        });
+
+        var missedLessons = uniqueMissedLessons(allMissed);
+        return {
+            totalTested: totalTested,
+            totalCorrect: totalCorrect,
+            completedUnits: completedUnits,
+            totalUnits: DATA.units.length,
+            allMissed: allMissed,
+            missedLessons: missedLessons,
+            unitRows: unitRows
+        };
+    }
+
+    function renderFinalResultsCanvas(state) {
+        var summary = computeFinalSummary(state);
+        var W = 1600;
+        var padX = 88;
+        var rowsTop = 376;
+        var rowH = 104;
+        var rowGap = 18;
+        var rowsBlockH = summary.unitRows.length * rowH + (summary.unitRows.length - 1) * rowGap;
+
+        var tempCanvas = document.createElement('canvas');
+        var tctx = tempCanvas.getContext('2d');
+        tctx.font = '600 26px "Nunito", "Glacial Indifference", sans-serif';
+
+        var practiceText = summary.missedLessons.length === 0
+            ? (summary.completedUnits === summary.totalUnits
+                ? 'All ' + summary.totalTested + ' phonograms mastered across every unit! Ready for Unit 6 (Syllable Types) and Unit 7 (The Schwa Sound).'
+                : 'Every tested phonogram was mastered! Complete any remaining units anytime.')
+            : summary.missedLessons.map(function (l) { return l.title; }).join('  •  ');
+        var practiceLines = wrapCanvasText(tctx, practiceText, W - padX * 2 - 72);
+        var summaryBoxH = 112 + practiceLines.length * 38;
+
+        var summaryTop = rowsTop + rowsBlockH + 40;
+        var H = summaryTop + summaryBoxH + 110;
+
+        var canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        var ctx = canvas.getContext('2d');
+
+        var bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, '#fdf9e7');
+        bgGrad.addColorStop(1, '#f6eccb');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        drawRoundedRect(ctx, 40, 40, W - 80, H - 80, 34);
+        ctx.fillStyle = '#fffdf5';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#e5d7b3';
+        ctx.stroke();
+
+        // Top celebratory banner
+        ctx.save();
+        drawRoundedRect(ctx, 42, 42, W - 84, 290, 32);
+        ctx.clip();
+        var banGrad = ctx.createLinearGradient(42, 42, W - 42, 332);
+        banGrad.addColorStop(0, '#e7f8f5');
+        banGrad.addColorStop(0.52, '#fdf8e2');
+        banGrad.addColorStop(1, '#f8df9c');
+        ctx.fillStyle = banGrad;
+        ctx.fillRect(42, 42, W - 84, 290);
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.moveTo(42, 332);
+        ctx.lineTo(W - 42, 332);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#e5d7b3';
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f7f75';
+        ctx.font = '800 24px "Nunito", "Glacial Indifference", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('STORY HOUR ACADEMY  •  FINAL PLACEMENT RESULTS', W / 2, 108);
+
+        ctx.fillStyle = '#33251a';
+        ctx.font = '700 54px "Playfair Display", Georgia, serif';
+        ctx.fillText('Placement Complete!', W / 2, 180);
+
+        var scoreText = summary.totalCorrect + ' / ' + summary.totalTested + ' Phonograms Mastered  •  ' +
+            summary.completedUnits + ' of ' + summary.totalUnits + ' Units';
+        ctx.font = '800 30px "Nunito", "Glacial Indifference", sans-serif';
+        var pillW = ctx.measureText(scoreText).width + 80;
+        var pillH = 60;
+        var pillX = (W - pillW) / 2;
+        var pillY = 208;
+
+        drawRoundedRect(ctx, pillX, pillY + 6, pillW, pillH, 30);
+        ctx.fillStyle = '#073f3a';
+        ctx.fill();
+        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 30);
+        ctx.fillStyle = '#0f7f75';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(scoreText, W / 2, pillY + 41);
+
+        ctx.fillStyle = '#665545';
+        ctx.font = '600 24px "Nunito", "Glacial Indifference", sans-serif';
+        ctx.fillText('Completed ' + formatDisplayDate(new Date().toISOString()), W / 2, 310);
+
+        // Unit-by-unit rows
+        for (var i = 0; i < summary.unitRows.length; i++) {
+            var row = summary.unitRows[i];
+            var y = rowsTop + i * (rowH + rowGap);
+            var isPerfect = row.state.completed && row.missed.length === 0;
+            var hasData = row.state.results.length > 0;
+
+            drawRoundedRect(ctx, padX, y, W - padX * 2, rowH, 20);
+            ctx.fillStyle = isPerfect ? '#edf5e4' : (hasData ? '#fdf9e7' : '#f8f5ec');
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = isPerfect ? '#9dc27e' : '#e5d7b3';
+            ctx.stroke();
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#0f7f75';
+            ctx.font = '800 22px "Nunito", "Glacial Indifference", sans-serif';
+            ctx.fillText('UNIT ' + row.unit.number, padX + 28, y + 40);
+
+            ctx.fillStyle = '#33251a';
+            ctx.font = '700 30px "Playfair Display", Georgia, serif';
+            ctx.fillText(row.unit.title, padX + 140, y + 42);
+
+            ctx.font = '600 22px "Nunito", "Glacial Indifference", sans-serif';
+            if (!hasData) {
+                ctx.fillStyle = '#8b7965';
+                ctx.fillText('Not tested yet', padX + 28, y + 80);
+            } else if (row.missed.length === 0) {
+                ctx.fillStyle = '#4f7337';
+                ctx.fillText('All sounds mastered', padX + 28, y + 80);
+            } else {
+                ctx.fillStyle = '#b44b1e';
+                var missedStr = 'Practice: ' + row.missed.map(function (m) { return m.display; }).join(', ');
+                ctx.fillText(missedStr, padX + 28, y + 80);
+            }
+
+            // Right-side score pill
+            var badgeTxt = hasData ? (row.correct + ' / ' + row.total) : '—';
+            ctx.font = '800 26px "Nunito", "Glacial Indifference", sans-serif';
+            var bw = Math.max(120, ctx.measureText(badgeTxt).width + 44);
+            var bx = W - padX - bw - 24;
+            var by = y + (rowH - 48) / 2;
+
+            drawRoundedRect(ctx, bx, by, bw, 48, 24);
+            ctx.fillStyle = isPerfect ? '#4f7337' : (hasData ? '#d96b38' : '#e5d7b3');
+            ctx.fill();
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = hasData ? '#ffffff' : '#665545';
+            ctx.fillText(badgeTxt, bx + bw / 2, by + 33);
+        }
+
+        // Bottom Lessons to Practice summary box
+        drawRoundedRect(ctx, padX, summaryTop, W - padX * 2, summaryBoxH, 24);
+        ctx.fillStyle = summary.missedLessons.length === 0 ? '#eef9f7' : '#fdf9e7';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = summary.missedLessons.length === 0 ? '#98ded5' : '#e5d7b3';
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#33251a';
+        ctx.font = '700 32px "Playfair Display", Georgia, serif';
+        ctx.fillText(
+            summary.missedLessons.length === 0
+                ? 'Recommended Next Step'
+                : 'All Lessons to Practice (in Curriculum Order)',
+            padX + 36,
+            summaryTop + 56
+        );
+
+        ctx.fillStyle = '#4e3f32';
+        ctx.font = '600 26px "Nunito", "Glacial Indifference", sans-serif';
+        for (var l = 0; l < practiceLines.length; l++) {
+            ctx.fillText(practiceLines[l], padX + 36, summaryTop + 102 + l * 38);
+        }
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#8b7965';
+        ctx.font = '600 22px "Nunito", "Glacial Indifference", sans-serif';
+        ctx.fillText('storyhouracademy.org/placement', W / 2, H - 62);
+
+        return canvas;
+    }
+
+    function saveFinalResultsScreenshot(state, onStatus) {
+        var canvas = renderFinalResultsCanvas(state);
+        var fileName = 'story-hour-academy-final-placement-results-' + formatFileDate(new Date().toISOString()) + '.png';
+        saveCanvasAsPng(
+            canvas,
+            fileName,
+            'Story Hour Academy — Final Placement Results',
+            'Final phonogram placement results from Story Hour Academy',
+            onStatus
+        );
     }
 
     // ------------------------------------------------------------
@@ -686,6 +921,7 @@
         // Screen elements
         var hubScreen = document.getElementById('hubScreen');
         var resultsScreen = document.getElementById('resultsScreen');
+        var finalResultsScreen = document.getElementById('finalResultsScreen');
         var gameStage = document.getElementById('gameStage');
 
         // Hub elements
@@ -728,6 +964,18 @@
         var resultsLessonsBox = document.getElementById('resultsLessonsBox');
         var playUnitAgainBtn = document.getElementById('playUnitAgainBtn');
         var backToHubBtn = document.getElementById('backToHubBtn');
+
+        // Final results elements
+        var finalResultsHeading = document.getElementById('finalResultsHeading');
+        var finalScoreBadge = document.getElementById('finalScoreBadge');
+        var finalUnitsBadge = document.getElementById('finalUnitsBadge');
+        var finalResultsDate = document.getElementById('finalResultsDate');
+        var saveFinalScreenshotBtn = document.getElementById('saveFinalScreenshotBtn');
+        var finalRecommendedLink = document.getElementById('finalRecommendedLink');
+        var finalScreenshotToast = document.getElementById('finalScreenshotToast');
+        var finalSummaryBox = document.getElementById('finalSummaryBox');
+        var finalUnitsList = document.getElementById('finalUnitsList');
+        var finalBackToHubBtn = document.getElementById('finalBackToHubBtn');
 
         // Active session timers & guards
         var isLocked = false;
@@ -775,6 +1023,7 @@
 
             hubScreen.classList.toggle('is-active', screenName === 'hub');
             resultsScreen.classList.toggle('is-active', screenName === 'results');
+            finalResultsScreen.classList.toggle('is-active', screenName === 'final');
             gameStage.classList.toggle('is-active', screenName === 'game');
             document.body.classList.toggle('placement-playing', screenName === 'game');
 
@@ -869,10 +1118,10 @@
                 var reviewLastBtn = document.createElement('button');
                 reviewLastBtn.type = 'button';
                 reviewLastBtn.className = 'pl-btn pl-btn-primary pl-btn-lg';
-                reviewLastBtn.innerHTML = '<i class="fas fa-award"></i> See Unit ' + unit.number + ' Results';
+                reviewLastBtn.innerHTML = '<i class="fas fa-trophy"></i> See Final Results';
                 reviewLastBtn.addEventListener('click', function () {
                     AudioEngine.unlock();
-                    showResults(unit);
+                    showFinalResults();
                 });
                 hubActionsMount.appendChild(reviewLastBtn);
             } else if (answered > 0) {
@@ -1214,6 +1463,14 @@
             return uState;
         }
 
+        function handleUnitFinished(unit) {
+            if (!getNextUnit(unit.id)) {
+                showFinalResults();
+            } else {
+                showResults(unit);
+            }
+        }
+
         function handleTileChoice(tappedTile, selectedItem, targetItem) {
             if (isLocked) return;
             isLocked = true;
@@ -1237,7 +1494,7 @@
                 schedule(function () {
                     if (uState.completed) {
                         AudioEngine.playUnitFanfare(state.sfxEnabled);
-                        showResults(activeUnit);
+                        handleUnitFinished(activeUnit);
                     } else {
                         renderCurrentQuestion(true);
                     }
@@ -1315,7 +1572,7 @@
 
                     if (isUnitFinishedAfter) {
                         AudioEngine.playUnitFanfare(state.sfxEnabled);
-                        showResults(activeUnit);
+                        handleUnitFinished(activeUnit);
                     } else {
                         renderCurrentQuestion(true);
                     }
@@ -1350,10 +1607,10 @@
             resultsDate.textContent = 'Completed ' + formatDisplayDate(uState.completedAt);
             playUnitAgainBtn.innerHTML = '<i class="fas fa-rotate-right"></i> Play Unit ' + unit.number + ' Again';
 
-            // Configure direct Continue to Next Unit button
+            // Configure direct Continue to Next Unit (or Final Results after Unit 9)
             var nextUnit = getNextUnit(unit.id);
+            continueNextUnitBtn.style.display = '';
             if (nextUnit) {
-                continueNextUnitBtn.style.display = '';
                 continueNextUnitBtn.innerHTML =
                     'Continue to Unit ' + nextUnit.number + ': ' + nextUnit.title +
                     ' <i class="fas fa-arrow-right"></i>';
@@ -1362,7 +1619,12 @@
                     startOrResumeUnit(nextUnit);
                 };
             } else {
-                continueNextUnitBtn.style.display = 'none';
+                continueNextUnitBtn.innerHTML =
+                    'See Final Results <i class="fas fa-trophy"></i>';
+                continueNextUnitBtn.onclick = function () {
+                    AudioEngine.unlock();
+                    showFinalResults();
+                };
             }
 
             // Render interactive phonogram results grid in curriculum order
@@ -1423,6 +1685,137 @@
         }
 
         // --------------------------------------------------------
+        // Screen 4: Final Placement Results (End of Unit 9)
+        // --------------------------------------------------------
+        function showFinalResults() {
+            var summary = computeFinalSummary(state);
+            setScreen('final');
+            finalScreenshotToast.textContent = '';
+
+            var allUnitsPerfect = summary.completedUnits === summary.totalUnits && summary.missedLessons.length === 0;
+            finalResultsHeading.textContent = allUnitsPerfect
+                ? 'Amazing! All 75 Phonograms Mastered!'
+                : 'Placement Complete!';
+            finalScoreBadge.textContent = summary.totalCorrect + ' / ' + summary.totalTested + ' Mastered';
+            finalUnitsBadge.textContent = summary.completedUnits + ' of ' + summary.totalUnits + ' Units Completed';
+            finalResultsDate.textContent = 'Completed ' + formatDisplayDate(new Date().toISOString());
+
+            // Configure primary recommended next step button
+            if (summary.missedLessons.length > 0) {
+                var firstLesson = summary.missedLessons[0];
+                finalRecommendedLink.href = firstLesson.url;
+                finalRecommendedLink.innerHTML =
+                    'Start ' + firstLesson.title + ' <i class="fas fa-arrow-right"></i>';
+            } else {
+                finalRecommendedLink.href = '/unit-6';
+                finalRecommendedLink.innerHTML =
+                    'Explore Unit 6: Syllable Types <i class="fas fa-arrow-right"></i>';
+            }
+
+            // Summary / lessons to practice box
+            finalSummaryBox.className = 'results-lessons-box' + (summary.missedLessons.length === 0 ? ' is-all-correct' : '');
+            if (summary.missedLessons.length === 0) {
+                finalSummaryBox.innerHTML =
+                    '<h3 class="results-section-title">Every Tested Phonogram Mastered!</h3>' +
+                    '<p class="results-section-hint" style="margin-bottom:0">' +
+                        (summary.completedUnits === summary.totalUnits
+                            ? 'Your student recognized all ' + summary.totalTested + ' phonograms across every unit. Next up in Story Hour Academy: Unit 6 (Syllable Types) and Unit 7 (The Schwa Sound).'
+                            : 'Your student mastered every phonogram tested so far! You can test any remaining units below or save a screenshot of these results.') +
+                    '</p>';
+            } else {
+                var firstMissed = summary.missedLessons[0];
+                var allChipsHtml = summary.missedLessons.map(function (l) {
+                    return '<a class="lesson-chip" href="' + l.url + '">' +
+                        '<i class="fas fa-book-open"></i> ' + l.title +
+                    '</a>';
+                }).join('');
+                finalSummaryBox.innerHTML =
+                    '<h3 class="results-section-title">Recommended Starting Point: ' + firstMissed.title + '</h3>' +
+                    '<p class="results-section-hint" style="margin-bottom:0">All ' + summary.missedLessons.length +
+                        ' lessons to practice across your placement, in curriculum order:</p>' +
+                    '<div class="results-lesson-chips">' + allChipsHtml + '</div>';
+            }
+
+            // Unit-by-unit breakdown cards
+            finalUnitsList.innerHTML = '';
+            summary.unitRows.forEach(function (row) {
+                var u = row.unit;
+                var us = row.state;
+                var hasData = us.results.length > 0;
+                var isPerfect = us.completed && row.missed.length === 0;
+
+                var card = document.createElement('div');
+                card.className = 'final-unit-card' +
+                    (isPerfect ? ' is-perfect' : '') +
+                    (!hasData ? ' is-not-started' : '');
+
+                var head = document.createElement('div');
+                head.className = 'final-unit-head';
+                head.innerHTML =
+                    '<div class="final-unit-title-group">' +
+                        '<span class="final-unit-num">Unit ' + u.number + '</span>' +
+                        '<h3 class="final-unit-name">' + u.title + '</h3>' +
+                    '</div>';
+
+                var right = document.createElement('div');
+                right.className = 'final-unit-right';
+
+                var scoreEl = document.createElement('span');
+                scoreEl.className = 'final-unit-score';
+                scoreEl.textContent = hasData
+                    ? (row.correct + ' / ' + row.total + (us.completed ? '' : ' (in progress)'))
+                    : 'Not tested';
+                right.appendChild(scoreEl);
+
+                var actionBtn = document.createElement('button');
+                actionBtn.type = 'button';
+                actionBtn.className = 'final-unit-action';
+                actionBtn.textContent = us.completed ? 'View Unit' : (hasData ? 'Continue' : 'Test Unit');
+                actionBtn.addEventListener('click', function () {
+                    AudioEngine.unlock();
+                    if (us.completed) showResults(u);
+                    else startOrResumeUnit(u);
+                });
+                right.appendChild(actionBtn);
+
+                head.appendChild(right);
+                card.appendChild(head);
+
+                if (hasData) {
+                    var pillsWrap = document.createElement('div');
+                    pillsWrap.className = 'final-phonogram-pills';
+                    us.results.forEach(function (res) {
+                        var item = u.items.find(function (it) { return it.id === res.id; });
+                        var pill = document.createElement('button');
+                        pill.type = 'button';
+                        pill.className = 'final-ph-pill ' + (res.correct ? 'is-correct' : 'is-missed');
+                        pill.title = res.correct
+                            ? res.display + ' — Mastered (tap to hear)'
+                            : res.display + ' — Tapped "' + res.selected + '" (tap to hear)';
+                        pill.innerHTML =
+                            '<span>' + res.display + '</span>' +
+                            '<span class="ph-mark">' + (res.correct ? '✓' : '✕') + '</span>';
+                        if (item) {
+                            pill.addEventListener('click', function () {
+                                AudioEngine.unlock();
+                                AudioEngine.playUrl(item.audioUrl);
+                            });
+                        }
+                        pillsWrap.appendChild(pill);
+                    });
+                    card.appendChild(pillsWrap);
+                } else {
+                    var emptyP = document.createElement('p');
+                    emptyP.className = 'final-unit-empty';
+                    emptyP.textContent = u.subtitle;
+                    card.appendChild(emptyP);
+                }
+
+                finalUnitsList.appendChild(card);
+            });
+        }
+
+        // --------------------------------------------------------
         // Event Listeners
         // --------------------------------------------------------
         soundPlayBtn.addEventListener('click', function () {
@@ -1474,6 +1867,18 @@
         });
 
         backToHubBtn.addEventListener('click', function () {
+            setScreen('hub');
+            renderHub();
+        });
+
+        saveFinalScreenshotBtn.addEventListener('click', function () {
+            finalScreenshotToast.textContent = 'Creating screenshot...';
+            saveFinalResultsScreenshot(state, function (msg) {
+                finalScreenshotToast.textContent = msg;
+            });
+        });
+
+        finalBackToHubBtn.addEventListener('click', function () {
             setScreen('hub');
             renderHub();
         });
