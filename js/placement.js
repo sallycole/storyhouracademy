@@ -1292,16 +1292,6 @@
                     '<p class="results-section-hint" style="margin-bottom:0">These lessons match the sounds missed in curriculum order:</p>' +
                     '<div class="results-lesson-chips">' + chipsHtml + '</div>';
             }
-
-            // Integrate Close the Gaps (Lesson Hollow CSV plan) if available
-            var ctgContainer = document.getElementById('closeTheGaps');
-            if (ctgContainer) ctgContainer.innerHTML = '';
-            if (root.CloseTheGaps && unit.closeTheGapsId) {
-                root.CloseTheGaps.show(
-                    unit.closeTheGapsId,
-                    missed.map(function (m) { return m.id; })
-                );
-            }
         }
 
         // --------------------------------------------------------

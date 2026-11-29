@@ -21,7 +21,6 @@
                 status: 'ready',
                 unitUrl: '/unit-1',
                 fallbackTestUrl: '/pretest-1',
-                closeTheGapsId: 'pretest-1',
                 items: [
                     {
                         id: 'b',
