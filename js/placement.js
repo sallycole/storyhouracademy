@@ -271,13 +271,29 @@
         return copy;
     }
 
+    function getSoundKey(item) {
+        return item.soundGroup || item.audioUrl || item.id;
+    }
+
+    function getLengthClass(display) {
+        var len = String(display || '').length;
+        if (len >= 4) return ' is-len-4';
+        if (len === 3) return ' is-len-3';
+        if (len === 2) return ' is-len-2';
+        return '';
+    }
+
     function buildChoicesForItem(unit, targetItem) {
-        var unitIds = unit.items.map(function (it) { return it.id; });
+        var targetSoundKey = getSoundKey(targetItem);
+        var eligible = unit.items.filter(function (it) {
+            return it.id !== targetItem.id && getSoundKey(it) !== targetSoundKey;
+        });
+        var eligibleIds = eligible.map(function (it) { return it.id; });
         var chosen = [targetItem.id];
 
-        // Pick 1 confusable distractor if available, to make diagnostic signal meaningful
+        // Pick 1 confusable distractor if available and distinct in sound
         var confusables = (targetItem.confusables || []).filter(function (id) {
-            return id !== targetItem.id && unitIds.indexOf(id) !== -1;
+            return eligibleIds.indexOf(id) !== -1;
         });
         if (confusables.length > 0) {
             var pickedConfusable = confusables[Math.floor(Math.random() * confusables.length)];
@@ -285,14 +301,26 @@
         }
 
         // Fill remaining slots with distinct random phonograms from the same unit
-        var pool = shuffle(unitIds.filter(function (id) {
+        var pool = shuffle(eligibleIds.filter(function (id) {
             return chosen.indexOf(id) === -1;
         }));
-        while (chosen.length < Math.min(CHOICES_COUNT, unitIds.length) && pool.length > 0) {
+        while (chosen.length < Math.min(CHOICES_COUNT, eligibleIds.length + 1) && pool.length > 0) {
             chosen.push(pool.shift());
         }
 
         return shuffle(chosen);
+    }
+
+    function uniqueMissedLessons(missed) {
+        var seen = {};
+        var list = [];
+        missed.forEach(function (m) {
+            if (!seen[m.lessonUrl]) {
+                seen[m.lessonUrl] = true;
+                list.push({ title: m.lessonTitle, url: m.lessonUrl });
+            }
+        });
+        return list;
     }
 
     // ------------------------------------------------------------
@@ -371,9 +399,13 @@
         var tctx = tempCanvas.getContext('2d');
         tctx.font = '600 28px "Nunito", "Glacial Indifference", sans-serif';
 
-        var lessonSummaryText = missed.length === 0
-            ? 'All ' + total + ' phonograms mastered! Ready to continue to Unit ' + (unit.number + 1) + '.'
-            : missed.map(function (r) { return r.lessonTitle; }).join('  •  ');
+        var missedLessons = uniqueMissedLessons(missed);
+        var nextUnit = getNextUnit(unit.id);
+        var lessonSummaryText = missedLessons.length === 0
+            ? (nextUnit
+                ? 'All ' + total + ' phonograms mastered! Ready to continue to Unit ' + nextUnit.number + ': ' + nextUnit.title + '.'
+                : 'All ' + total + ' phonograms mastered! You completed the entire placement!')
+            : missedLessons.map(function (l) { return l.title; }).join('  •  ');
         var summaryLines = wrapCanvasText(tctx, lessonSummaryText, W - padX * 2 - 72);
         var summaryBoxH = 112 + summaryLines.length * 40;
 
@@ -489,9 +521,11 @@
             ctx.font = '800 22px sans-serif';
             ctx.fillText(item.correct ? '✓' : '✕', cx, cy + 8);
 
-            // Big phonogram glyph
+            // Big phonogram glyph (scaled cleanly for 1-4 letter phonograms)
+            var glyphLen = String(item.display || '').length;
+            var glyphPx = glyphLen >= 4 ? 54 : glyphLen === 3 ? 60 : glyphLen === 2 ? 66 : 72;
             ctx.fillStyle = '#33251a';
-            ctx.font = '900 72px "Nunito", "Glacial Indifference", sans-serif';
+            ctx.font = '900 ' + glyphPx + 'px "Nunito", "Glacial Indifference", sans-serif';
             ctx.fillText(item.display, x + tileW / 2, y + 112);
 
             // Bottom status note
@@ -633,6 +667,7 @@
         var hubStatusMount = document.getElementById('hubStatusMount');
         var hubActionsMount = document.getElementById('hubActionsMount');
         var hubResetConfirm = document.getElementById('hubResetConfirm');
+        var hubResetMessage = document.getElementById('hubResetMessage');
         var confirmResetBtn = document.getElementById('confirmResetBtn');
         var cancelResetBtn = document.getElementById('cancelResetBtn');
         var unitPathGrid = document.getElementById('unitPathGrid');
@@ -664,10 +699,6 @@
         var saveScreenshotBtn = document.getElementById('saveScreenshotBtn');
         var continueNextUnitBtn = document.getElementById('continueNextUnitBtn');
         var screenshotToast = document.getElementById('screenshotToast');
-        var nextUnitNotice = document.getElementById('nextUnitNotice');
-        var nextUnitNoticeTitle = document.getElementById('nextUnitNoticeTitle');
-        var nextUnitNoticeBody = document.getElementById('nextUnitNoticeBody');
-        var nextUnitNoticeLinks = document.getElementById('nextUnitNoticeLinks');
         var resultsPhonogramGrid = document.getElementById('resultsPhonogramGrid');
         var resultsLessonsBox = document.getElementById('resultsLessonsBox');
         var playUnitAgainBtn = document.getElementById('playUnitAgainBtn');
@@ -739,8 +770,12 @@
 
             hubStatusMount.innerHTML = '';
             hubActionsMount.innerHTML = '';
+            if (hubResetMessage) {
+                hubResetMessage.textContent = 'Start Unit ' + unit.number + ' from the beginning?';
+            }
 
             if (uState.completed) {
+                var nextUnitForHub = getNextUnit(unit.id);
                 var completeBox = document.createElement('div');
                 completeBox.className = 'hub-status-box is-complete';
                 completeBox.innerHTML =
@@ -749,12 +784,28 @@
                         '<span class="hub-status-pill">' + correctCount + ' / ' + total + ' Mastered</span>' +
                     '</div>' +
                     '<div class="hub-progress-track"><div class="hub-progress-fill" style="width:100%"></div></div>' +
-                    '<p class="hub-status-detail">Your results are saved right here in this browser. View your results or play again anytime.</p>';
+                    '<p class="hub-status-detail">' +
+                        (nextUnitForHub
+                            ? 'Your Unit ' + unit.number + ' results are saved. Continue straight to Unit ' + nextUnitForHub.number + ' or review your results anytime.'
+                            : 'Your results are saved right here in this browser. View your results or play again anytime.') +
+                    '</p>';
                 hubStatusMount.appendChild(completeBox);
+
+                if (nextUnitForHub) {
+                    var nextHubBtn = document.createElement('button');
+                    nextHubBtn.type = 'button';
+                    nextHubBtn.className = 'pl-btn pl-btn-primary pl-btn-lg';
+                    nextHubBtn.innerHTML = 'Continue to Unit ' + nextUnitForHub.number + ' <i class="fas fa-arrow-right"></i>';
+                    nextHubBtn.addEventListener('click', function () {
+                        AudioEngine.unlock();
+                        startOrResumeUnit(nextUnitForHub);
+                    });
+                    hubActionsMount.appendChild(nextHubBtn);
+                }
 
                 var viewBtn = document.createElement('button');
                 viewBtn.type = 'button';
-                viewBtn.className = 'pl-btn pl-btn-primary pl-btn-lg';
+                viewBtn.className = nextUnitForHub ? 'pl-btn pl-btn-outline' : 'pl-btn pl-btn-primary pl-btn-lg';
                 viewBtn.innerHTML = '<i class="fas fa-award"></i> See Unit ' + unit.number + ' Results';
                 viewBtn.addEventListener('click', function () {
                     AudioEngine.unlock();
@@ -764,7 +815,7 @@
 
                 var replayBtn = document.createElement('button');
                 replayBtn.type = 'button';
-                replayBtn.className = 'pl-btn pl-btn-outline';
+                replayBtn.className = 'pl-btn pl-btn-ghost';
                 replayBtn.innerHTML = '<i class="fas fa-rotate-right"></i> Play Unit ' + unit.number + ' Again';
                 replayBtn.addEventListener('click', function () {
                     hubResetConfirm.classList.add('is-open');
@@ -1005,9 +1056,9 @@
 
                 var tile = document.createElement('button');
                 tile.type = 'button';
-                tile.className = 'phonogram-tile' + (choiceItem.display.length > 1 ? ' is-digraph' : '');
+                tile.className = 'phonogram-tile' + getLengthClass(choiceItem.display);
                 tile.dataset.phonogramId = choiceItem.id;
-                tile.setAttribute('aria-label', 'Letter ' + choiceItem.display);
+                tile.setAttribute('aria-label', 'Phonogram ' + choiceItem.display);
                 tile.innerHTML = '<span class="tile-glyph">' + choiceItem.display + '</span>';
 
                 tile.addEventListener('click', function () {
@@ -1140,9 +1191,10 @@
         function runFiveSecondTeachingAnimation(item, isUnitFinishedAfter) {
             currentTeachingItem = item;
             teachHeroGlyph.textContent = item.display;
-            teachHeroTile.className = 'teach-hero-tile' + (item.display.length > 1 ? ' is-digraph' : '');
+            teachHeroTile.className = 'teach-hero-tile' + getLengthClass(item.display);
             teachCaption.textContent = 'This is "' + item.display + '"';
-            teachSubcaption.textContent = 'Sound: ' + item.ipa + '  •  Tap the tile to hear again';
+            teachSubcaption.textContent = (item.ipa === 'Multi-sound' ? 'Listen to the sounds' : 'Sound: ' + item.ipa) +
+                '  •  Tap the tile to hear again';
             teachTimerFill.style.width = '100%';
             teachTimerCount.textContent = '5s';
 
@@ -1200,7 +1252,6 @@
 
             setScreen('results');
             screenshotToast.textContent = '';
-            nextUnitNotice.classList.remove('is-open');
 
             resultsUnitTag.textContent = 'Unit ' + unit.number + ' • ' + unit.title;
             resultsHeading.textContent = missed.length === 0
@@ -1208,8 +1259,9 @@
                 : 'Unit ' + unit.number + ' Complete!';
             resultsScoreBadge.textContent = correctCount + ' / ' + total + ' Mastered';
             resultsDate.textContent = 'Completed ' + formatDisplayDate(uState.completedAt);
+            playUnitAgainBtn.innerHTML = '<i class="fas fa-rotate-right"></i> Play Unit ' + unit.number + ' Again';
 
-            // Configure natural Continue to Next Unit button
+            // Configure direct Continue to Next Unit button
             var nextUnit = getNextUnit(unit.id);
             if (nextUnit) {
                 continueNextUnitBtn.style.display = '';
@@ -1218,24 +1270,7 @@
                     ' <i class="fas fa-arrow-right"></i>';
                 continueNextUnitBtn.onclick = function () {
                     AudioEngine.unlock();
-                    if (nextUnit.status === 'ready' && nextUnit.items.length > 0) {
-                        startOrResumeUnit(nextUnit);
-                    } else {
-                        nextUnitNoticeTitle.textContent =
-                            'Unit ' + nextUnit.number + ': ' + nextUnit.title + ' is Coming Next!';
-                        nextUnitNoticeBody.textContent =
-                            'We\'re starting the Placement Game with Unit 1 first. Once Unit 1 is approved, Unit ' +
-                            nextUnit.number + ' (' + nextUnit.subtitle + ') and the rest of the units will continue seamlessly right here. In the meantime, you can use the classic pretest or jump into the Unit ' + nextUnit.number + ' lessons below.';
-                        nextUnitNoticeLinks.innerHTML =
-                            '<a class="pl-btn pl-btn-outline" href="' + nextUnit.fallbackTestUrl + '">' +
-                                '<i class="fas fa-tasks"></i> Take Classic Unit ' + nextUnit.number + ' Pretest' +
-                            '</a>' +
-                            '<a class="pl-btn pl-btn-outline" href="' + nextUnit.unitUrl + '">' +
-                                '<i class="fas fa-book-open"></i> Visit Unit ' + nextUnit.number + ' Lessons' +
-                            '</a>';
-                        nextUnitNotice.classList.add('is-open');
-                        nextUnitNotice.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                    }
+                    startOrResumeUnit(nextUnit);
                 };
             } else {
                 continueNextUnitBtn.style.display = 'none';
@@ -1274,21 +1309,25 @@
             });
 
             // Recommended lessons summary
-            resultsLessonsBox.className = 'results-lessons-box' + (missed.length === 0 ? ' is-all-correct' : '');
-            if (missed.length === 0) {
+            var missedLessons = uniqueMissedLessons(missed);
+            resultsLessonsBox.className = 'results-lessons-box' + (missedLessons.length === 0 ? ' is-all-correct' : '');
+            if (missedLessons.length === 0) {
                 resultsLessonsBox.innerHTML =
                     '<h3 class="results-section-title">No Gaps in Unit ' + unit.number + '!</h3>' +
                     '<p class="results-section-hint" style="margin-bottom:0">Your student recognized all ' + total +
-                    ' sounds in Unit ' + unit.number + '. You can save a screenshot of this page and continue right into Unit ' +
-                    (unit.number + 1) + '.</p>';
+                    ' sounds in Unit ' + unit.number + '. ' +
+                    (nextUnit
+                        ? 'Save a screenshot if you\'d like, then continue right into Unit ' + nextUnit.number + '.'
+                        : 'Save a screenshot of these results to celebrate completing all phonogram units!') +
+                    '</p>';
             } else {
-                var chipsHtml = missed.map(function (m) {
-                    return '<a class="lesson-chip" href="' + m.lessonUrl + '">' +
-                        '<i class="fas fa-book-open"></i> ' + m.lessonTitle +
+                var chipsHtml = missedLessons.map(function (l) {
+                    return '<a class="lesson-chip" href="' + l.url + '">' +
+                        '<i class="fas fa-book-open"></i> ' + l.title +
                     '</a>';
                 }).join('');
                 resultsLessonsBox.innerHTML =
-                    '<h3 class="results-section-title">Lessons to Practice (' + missed.length + ')</h3>' +
+                    '<h3 class="results-section-title">Lessons to Practice (' + missedLessons.length + ')</h3>' +
                     '<p class="results-section-hint" style="margin-bottom:0">These lessons match the sounds missed in curriculum order:</p>' +
                     '<div class="results-lesson-chips">' + chipsHtml + '</div>';
             }

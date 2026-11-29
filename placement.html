@@ -13,12 +13,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/fonts.css?v=1">
     <link rel="stylesheet" href="/css/styles.css?v=2">
-    <link rel="stylesheet" href="/css/placement.css?v=1">
+    <link rel="stylesheet" href="/css/placement.css?v=3">
 
     <!-- Site & Placement Scripts -->
     <script src="/js/script.js" defer></script>
-    <script src="/js/placement-data.js?v=2" defer></script>
-    <script src="/js/placement.js?v=2" defer></script>
+    <script src="/js/placement-data.js?v=3" defer></script>
+    <script src="/js/placement.js?v=3" defer></script>
 
     <!-- Open Graph -->
     <meta property="og:title" content="Placement Game | Story Hour Academy">
@@ -58,7 +58,7 @@
                         <div id="hubActionsMount" class="pl-actions"></div>
 
                         <div id="hubResetConfirm" class="inline-confirm" role="alert">
-                            <span>Start Unit 1 from the beginning?</span>
+                            <span id="hubResetMessage">Start Unit 1 from the beginning?</span>
                             <button id="confirmResetBtn" type="button" class="pl-btn pl-btn-honey">Yes, Start Over</button>
                             <button id="cancelResetBtn" type="button" class="pl-btn pl-btn-outline">Keep Saved Progress</button>
                         </div>
@@ -72,7 +72,7 @@
                 <div class="hub-journey">
                     <div class="hub-journey-header">
                         <h2 class="hub-journey-title">Curriculum Placement Path</h2>
-                        <p class="hub-journey-note">Unit 1 is ready to play &mdash; additional units will unlock next.</p>
+                        <p class="hub-journey-note">Tap any unit to start or pick up right where you left off.</p>
                     </div>
                     <div id="unitPathGrid" class="unit-path-grid"></div>
                 </div>
@@ -107,12 +107,6 @@
                             Continue to Unit 2 <i class="fas fa-arrow-right"></i>
                         </button>
                         <p id="screenshotToast" class="screenshot-toast" role="status" aria-live="polite"></p>
-                    </div>
-
-                    <div id="nextUnitNotice" class="next-unit-notice" role="region" aria-live="polite">
-                        <h3 id="nextUnitNoticeTitle">Unit 2 is Coming Next!</h3>
-                        <p id="nextUnitNoticeBody"></p>
-                        <div id="nextUnitNoticeLinks" class="next-unit-notice-links"></div>
                     </div>
 
                     <div class="results-body">

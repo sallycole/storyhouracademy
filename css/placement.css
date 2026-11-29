@@ -790,8 +790,16 @@ body.placement-playing {
     padding-bottom: 0.04em;
 }
 
-.phonogram-tile.is-digraph {
+.phonogram-tile.is-len-2 {
     font-size: clamp(2.8rem, 8.8vmin, 4.5rem);
+}
+
+.phonogram-tile.is-len-3 {
+    font-size: clamp(2.3rem, 7.2vmin, 3.7rem);
+}
+
+.phonogram-tile.is-len-4 {
+    font-size: clamp(1.9rem, 6vmin, 3.1rem);
 }
 
 .phonogram-tile:hover:not(:disabled) {
@@ -1023,8 +1031,16 @@ body.placement-playing {
     pointer-events: none;
 }
 
-.teach-hero-tile.is-digraph {
+.teach-hero-tile.is-len-2 {
     font-size: clamp(3.9rem, 12vmin, 5.8rem);
+}
+
+.teach-hero-tile.is-len-3 {
+    font-size: clamp(3.2rem, 9.8vmin, 4.6rem);
+}
+
+.teach-hero-tile.is-len-4 {
+    font-size: clamp(2.6rem, 8vmin, 3.7rem);
 }
 
 .teach-hero-tile.is-pulse {
@@ -1213,41 +1229,6 @@ body.placement-playing {
     color: var(--pl-sage-deep);
     min-height: 1.3em;
     margin: 0;
-}
-
-/* Next Unit preview drawer (when next unit is coming soon) */
-.next-unit-notice {
-    display: none;
-    margin: 1.4rem 1.75rem 0.5rem;
-    padding: 1.25rem 1.5rem;
-    background: var(--pl-honey-pale);
-    border: 2px solid #eab962;
-    border-radius: var(--pl-radius-md);
-    text-align: left;
-}
-
-.next-unit-notice.is-open {
-    display: block;
-    animation: plFadeIn 220ms ease-out;
-}
-
-.next-unit-notice h3 {
-    font-family: var(--pl-serif-font);
-    font-size: 1.25rem;
-    margin: 0 0 0.4rem;
-    color: var(--pl-ink);
-}
-
-.next-unit-notice p {
-    margin: 0 0 0.9rem;
-    color: var(--pl-ink-soft);
-    line-height: 1.55;
-}
-
-.next-unit-notice-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
 }
 
 /* Phonogram breakdown grid */
