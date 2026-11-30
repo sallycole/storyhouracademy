@@ -66,11 +66,11 @@
                 status: 'ready',
                 unitUrl: '/unit-3',
                 items: [
-                    { id: 'ai', display: 'ai', ipa: '/eɪ/', soundGroup: 'longa', lessonNumber: 33, lessonTitle: 'Lesson 33: Vowel Phonogram ai', lessonUrl: '/lesson-33', audioUrl: S3_SOUNDS + 'longa.mp3', confusables: ['ee', 'oa', 'oi'] },
-                    { id: 'ay', display: 'ay', ipa: '/eɪ/', soundGroup: 'longa', lessonNumber: 34, lessonTitle: 'Lesson 34: Vowel Phonogram ay', lessonUrl: '/lesson-34', audioUrl: S3_SOUNDS + 'longa.mp3', confusables: ['oy', 'aw', 'ee'] },
-                    { id: 'eigh', display: 'eigh', ipa: '/eɪ/', soundGroup: 'longa', lessonNumber: 35, lessonTitle: 'Lesson 35: Vowel Phonogram eigh', lessonUrl: '/lesson-35', audioUrl: S3_SOUNDS + 'longa.mp3', confusables: ['igh', 'ear', 'our'] },
+                    { id: 'ai', display: 'ai', ipa: '/eɪ/', soundGroup: 'longa', lessonNumber: 33, lessonTitle: 'Lesson 33: Vowel Phonogram ai', lessonUrl: '/lesson-33', audioUrl: '/assets/audio/placement/ai-two-letter-a.mp3', confusables: ['ee', 'oa', 'oi'] },
+                    { id: 'ay', display: 'ay', ipa: '/eɪ/', soundGroup: 'longa', lessonNumber: 34, lessonTitle: 'Lesson 34: Vowel Phonogram ay', lessonUrl: '/lesson-34', audioUrl: '/assets/audio/placement/ay-two-letter-a.mp3', confusables: ['oy', 'aw', 'ee'] },
+                    { id: 'eigh', display: 'eigh', ipa: '/eɪ/', soundGroup: 'longa', lessonNumber: 35, lessonTitle: 'Lesson 35: Vowel Phonogram eigh', lessonUrl: '/lesson-35', audioUrl: '/assets/audio/placement/eigh-four-letter-a.mp3', confusables: ['igh', 'ear', 'our'] },
                     { id: 'ee', display: 'ee', ipa: '/i/', soundGroup: 'longe', lessonNumber: 36, lessonTitle: 'Lesson 36: Vowel Phonogram ee', lessonUrl: '/lesson-36', audioUrl: S3_SOUNDS + 'longe.mp3', confusables: ['ai', 'oa', 'er'] },
-                    { id: 'igh', display: 'igh', ipa: '/aɪ/', soundGroup: 'longi', lessonNumber: 37, lessonTitle: 'Lesson 37: Vowel Phonogram igh', lessonUrl: '/lesson-37', audioUrl: S3_SOUNDS + 'longi.mp3', confusables: ['eigh', 'ee', 'ui'] },
+                    { id: 'igh', display: 'igh', ipa: '/aɪ/', soundGroup: 'longi', lessonNumber: 37, lessonTitle: 'Lesson 37: Vowel Phonogram igh', lessonUrl: '/lesson-37', audioUrl: '/assets/audio/placement/igh-long-i.mp3', confusables: ['eigh', 'ee', 'ui'] },
                     { id: 'oa', display: 'oa', ipa: '/oʊ/', soundGroup: 'longo', lessonNumber: 38, lessonTitle: 'Lesson 38: Vowel Phonogram oa', lessonUrl: '/lesson-38', audioUrl: S3_SOUNDS + 'longo.mp3', confusables: ['au', 'oi', 'or'] },
                     { id: 'au', display: 'au', ipa: '/ɔ/', soundGroup: 'broada', lessonNumber: 39, lessonTitle: 'Lesson 39: Vowel Phonogram au', lessonUrl: '/lesson-39', audioUrl: S3_SOUNDS + 'broada.mp3', confusables: ['oa', 'ai', 'ar'] },
                     { id: 'aw', display: 'aw', ipa: '/ɔ/', soundGroup: 'broada', lessonNumber: 40, lessonTitle: 'Lesson 40: Vowel Phonogram aw', lessonUrl: '/lesson-40', audioUrl: S3_SOUNDS + 'broada.mp3', confusables: ['ay', 'oy', 'ar'] },
@@ -341,12 +341,12 @@
                 unitUrl: '/unit-8',
                 items: [
                     { id: 'tch', display: 'tch', ipa: '/tʃ/', soundGroup: 'tch', lessonNumber: 84, lessonTitle: 'Lesson 84: Phonogram tch', lessonUrl: '/lesson-84', audioUrl: S3 + 'tch.mp3', confusables: ['dg', 'gh', 'ph'] },
-                    { id: 'ph', display: 'ph', ipa: '/f/', soundGroup: 'f', lessonNumber: 85, lessonTitle: 'Lesson 85: Phonogram ph', lessonUrl: '/lesson-85', audioUrl: S3 + 'ph.mp3', confusables: ['gh', 'rh', 'tch'] },
+                    { id: 'ph', display: 'ph', ipa: '/f/', soundGroup: 'f', lessonNumber: 85, lessonTitle: 'Lesson 85: Phonogram ph', lessonUrl: '/lesson-85', audioUrl: '/assets/audio/placement/ph.mp3', confusables: ['gh', 'rh', 'tch'] },
                     { id: 'rh', display: 'rh', ipa: '/ɹ/', soundGroup: 'r', lessonNumber: 86, lessonTitle: 'Lesson 86: Phonogram rh', lessonUrl: '/lesson-86', audioUrl: S3 + 'r.mp3', confusables: ['ph', 'gh', 'gn'] },
                     { id: 'gh', display: 'gh', ipa: '/g/', soundGroup: 'gh', lessonNumber: 87, lessonTitle: 'Lesson 87: Phonogram gh', lessonUrl: '/lesson-87', audioUrl: S3 + 'gh.mp3', confusables: ['gn', 'ph', 'dg'] },
-                    { id: 'gn', display: 'gn', ipa: '/n/', soundGroup: 'n', lessonNumber: 88, lessonTitle: 'Lesson 88: Phonogram gn', lessonUrl: '/lesson-88', audioUrl: S3 + 'gn.mp3', confusables: ['gh', 'wr', 'dg'] },
-                    { id: 'kn', display: 'kn', ipa: '/n/', soundGroup: 'n', lessonNumber: 89, lessonTitle: 'Lesson 89: Phonogram kn', lessonUrl: '/lesson-89', audioUrl: S3 + 'kn.mp3', confusables: ['wr', 'rh', 'gh'] },
-                    { id: 'wr', display: 'wr', ipa: '/ɹ/', soundGroup: 'r', lessonNumber: 90, lessonTitle: 'Lesson 90: Phonogram wr', lessonUrl: '/lesson-90', audioUrl: S3 + 'wr.mp3', confusables: ['kn', 'gn', 'ph'] },
+                    { id: 'gn', display: 'gn', ipa: '/n/', soundGroup: 'n', lessonNumber: 88, lessonTitle: 'Lesson 88: Phonogram gn', lessonUrl: '/lesson-88', audioUrl: '/assets/audio/placement/gn.mp3', confusables: ['gh', 'wr', 'dg'] },
+                    { id: 'kn', display: 'kn', ipa: '/n/', soundGroup: 'n', lessonNumber: 89, lessonTitle: 'Lesson 89: Phonogram kn', lessonUrl: '/lesson-89', audioUrl: '/assets/audio/placement/kn.mp3', confusables: ['wr', 'rh', 'gh'] },
+                    { id: 'wr', display: 'wr', ipa: '/ɹ/', soundGroup: 'r', lessonNumber: 90, lessonTitle: 'Lesson 90: Phonogram wr', lessonUrl: '/lesson-90', audioUrl: '/assets/audio/placement/wr.mp3', confusables: ['kn', 'gn', 'ph'] },
                     { id: 'dg', display: 'dg', ipa: '/dʒ/', soundGroup: 'j', lessonNumber: 91, lessonTitle: 'Lesson 91: Phonogram dg', lessonUrl: '/lesson-91', audioUrl: S3 + 'j.mp3', confusables: ['gh', 'tch', 'gn'] },
                     { id: 'aigh', display: 'aigh', ipa: '/eɪ/', soundGroup: 'longa', lessonNumber: 92, lessonTitle: 'Lesson 92: Phonogram aigh', lessonUrl: '/lesson-92', audioUrl: S3_SOUNDS + 'longa.mp3', confusables: ['gh', 'tch', 'ph'] }
                 ]
