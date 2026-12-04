@@ -14,6 +14,7 @@
 - [Book List](https://www.storyhouracademy.org/book-list): Complete list of classic literature used in the Story Hour Academy reading curriculum, sortable by title, author, or publication date.
 - [Lesson List](https://www.storyhouracademy.org/list): Complete list of all 112 lessons in the Story Hour Academy free reading curriculum.
 - [About](https://www.storyhouracademy.org/about): Learn how Story Hour Academy began as a solution for teaching children to read. Free curriculum created by a parent for parents and educators.
+- [Alternatives](https://www.storyhouracademy.org/alternatives): A friendly guide to other wonderful ways for children to learn to read, including phonics apps, free curriculum, and classic teacher editions, with a short description and price for each.
 - [Contact](https://www.storyhouracademy.org/contact): Contact Story Hour Academy to share your experience with our free reading curriculum or provide feedback.
 - [License](https://www.storyhouracademy.org/license): Story Hour Academy content is public domain under CC0 1.0. Copy, share, and use lessons, text, images, and audio for any purpose.
 - [Audio Lesson: Consonant Sounds](https://www.storyhouracademy.org/audio-1): Audio lesson for learning single-sound consonant letters and their pronunciation.

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="canonical" href="https://www.storyhouracademy.org/alternatives">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A friendly guide to other wonderful ways for children to learn to read, from phonics apps to free curriculum and classic teacher editions, with a short description and price for each.">
+    <title>Alternatives: Great Places for Kids to Learn to Read | Story Hour Academy</title>
+    
+    <!-- Styles and Scripts -->
+    <link rel="stylesheet" href="/css/fonts.css?v=1">
+    <link rel="stylesheet" href="/css/styles.css?v=2">
+    <script src="/js/script.js" defer></script>
+    
+    <style>
+        .alt-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+        }
+
+        .alt-intro {
+            max-width: 760px;
+            margin: 0 auto var(--space-xl);
+            text-align: center;
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        .alt-section {
+            margin-bottom: var(--space-xl);
+            padding: var(--space-xl);
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .alt-section h2 {
+            color: var(--primary);
+            margin-bottom: var(--space-sm);
+            padding-bottom: var(--space-sm);
+            border-bottom: 1px solid var(--border);
+            font-size: 1.75rem;
+        }
+
+        .alt-section-intro {
+            margin-bottom: var(--space-lg);
+            line-height: 1.7;
+            color: var(--text-light);
+            font-size: 1.05rem;
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-lg);
+        }
+
+        .resource-card {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+
+        .resource-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .resource-image {
+            display: block;
+            aspect-ratio: 16 / 10;
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .resource-image img {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .resource-image--shot img {
+            object-fit: cover;
+            object-position: top center;
+        }
+
+        .resource-image--cover {
+            padding: var(--space-sm);
+        }
+
+        .resource-image--cover img {
+            object-fit: contain;
+            filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.2));
+        }
+
+        .resource-body {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            padding: var(--space-md);
+        }
+
+        .resource-body h3 {
+            margin-bottom: var(--space-xs);
+            font-size: 1.3rem;
+            line-height: 1.25;
+        }
+
+        .resource-body h3 a {
+            color: var(--primary);
+            text-decoration: none;
+            border-bottom: 2px solid var(--secondary);
+        }
+
+        .resource-body h3 a:hover {
+            color: var(--secondary);
+        }
+
+        .resource-desc {
+            margin-bottom: var(--space-sm);
+            line-height: 1.6;
+            color: var(--text);
+        }
+
+        .resource-price {
+            margin-top: auto;
+            padding: 0.6rem 0.9rem;
+            background-color: var(--surface);
+            border-left: 4px solid var(--secondary);
+            border-radius: 0 8px 8px 0;
+            font-weight: 600;
+            color: var(--primary);
+            line-height: 1.4;
+        }
+
+        .resource-price-label {
+            color: var(--secondary);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            margin-right: 0.25rem;
+        }
+
+        .alt-note {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: var(--space-xl);
+        }
+
+
+        .sha-fit-list {
+            list-style: none;
+            padding: 0;
+            margin: var(--space-md) 0 0;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-sm) var(--space-lg);
+        }
+
+        .sha-fit-list a {
+            color: var(--primary);
+            text-decoration: none;
+            border-bottom: 2px solid var(--secondary);
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .sha-fit-list a:hover {
+            color: var(--secondary);
+        }
+
+        .alt-section a.inline-link {
+            color: var(--primary);
+            text-decoration: none;
+            border-bottom: 2px solid var(--secondary);
+            font-weight: 600;
+        }
+
+        .alt-section a.inline-link:hover {
+            color: var(--secondary);
+        }
+
+        .hero-section {
+            padding: 3rem 0;
+            background-color: var(--surface);
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: var(--space-md);
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text);
+            margin-bottom: var(--space-xl);
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background-color: var(--secondary);
+            color: white;
+            padding: 0.8rem 1.8rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            margin: 0.5rem;
+        }
+
+        .cta-button:hover {
+            background-color: var(--secondary-light);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .alt-section {
+                padding: var(--space-md);
+            }
+
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sha-fit-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Alternatives: Great Places for Kids to Learn to Read | Story Hour Academy">
+    <meta property="og:description" content="A friendly guide to other wonderful ways for children to learn to read, from phonics apps to free curriculum and classic teacher editions, with a short description and price for each.">
+    <meta property="og:url" content="https://www.storyhouracademy.org/alternatives">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Story Hour Academy">
+    <meta property="og:image" content="https://www.storyhouracademy.org/assets/images/home/systematic-instruction-home.png">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Alternatives: Great Places for Kids to Learn to Read | Story Hour Academy">
+    <meta name="twitter:description" content="A friendly guide to other wonderful ways for children to learn to read, from phonics apps to free curriculum and classic teacher editions, with a short description and price for each.">
+</head>
+<body>
+    <div id="header"></div>
+
+    <main class="container">
+        <div class="page-header">
+            <h1 class="title">Alternatives</h1>
+            <p class="subtitle">All the amazing places kids can learn to read</p>
+        </div>
+
+        <div class="alt-container">
+            <p class="alt-intro">Every child is different, and there are many affordable and effective ways to help your child learn to read. Here are some programs, apps and books that families love. Explore them, mix and match, and choose whatever helps your child light up with each new word.</p>
+
+            <section class="alt-section" aria-labelledby="edtech">
+                <h2 id="edtech">EdTech</h2>
+                <p class="alt-section-intro">Apps and online programs that guide your child through reading with a little help from technology.</p>
+                <div class="resource-grid">
+                    <article class="resource-card">
+                        <a class="resource-image resource-image--shot" href="https://unspool.net" target="_blank" rel="noopener noreferrer" tabindex="-1">
+                            <img src="/assets/images/alternatives/unspool.webp" alt="Screenshot of the Unspool home page showing a reading map and a child reading a word aloud" loading="lazy" decoding="async">
+                        </a>
+                        <div class="resource-body">
+                            <h3><a href="https://unspool.net" target="_blank" rel="noopener noreferrer">Unspool</a></h3>
+                            <p class="resource-desc">A phonics app that listens as your child reads out loud and cheers on every sound along the way. Lessons follow a clear sequence and end with a short story made of sounds your child already knows.</p>
+                            <p class="resource-price"><span class="resource-price-label">Price:</span> $19 a month or $99 a year for the whole family, with a 7-day free trial</p>
+                        </div>
+                    </article>
+                    <article class="resource-card">
+                        <a class="resource-image resource-image--shot" href="https://tryonce.com/" target="_blank" rel="noopener noreferrer" tabindex="-1">
+                            <img src="/assets/images/alternatives/once.webp" alt="Screenshot of the Once home page showing a scripted reading lesson on a tablet" loading="lazy" decoding="async">
+                        </a>
+                        <div class="resource-body">
+                            <h3><a href="https://tryonce.com/" target="_blank" rel="noopener noreferrer">Once</a></h3>
+                            <p class="resource-desc">Friendly, scripted 15-minute lessons that let any parent teach a child to read, with coaching and a supportive community along the way. Made for ages 3 to 7.</p>
+                            <p class="resource-price"><span class="resource-price-label">Price:</span> Free until your child reads their first 3-letter word, then $49 a month</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="alt-section" aria-labelledby="curriculum">
+                <h2 id="curriculum">Curriculum</h2>
+                <p class="alt-section-intro">Books, workbooks and lesson sets that parents and tutors can pick up and use right away.</p>
+                <div class="resource-grid">
+                    <article class="resource-card">
+                        <a class="resource-image resource-image--cover" href="https://www.hannahwardeducation.com/teachyourchildtoread" target="_blank" rel="noopener noreferrer" tabindex="-1">
+                            <img src="/assets/images/alternatives/hannah-ward-120-lessons.webp" alt="Cover of How to Teach Your Child to Read in 120 Lessons, a spiral-bound workbook" loading="lazy" decoding="async">
+                        </a>
+                        <div class="resource-body">
+                            <h3><a href="https://www.hannahwardeducation.com/teachyourchildtoread" target="_blank" rel="noopener noreferrer">How to Teach Your Child to Read in 120 Lessons</a></h3>
+                            <p class="resource-desc">A warm, simple guide from homeschool mom and English teacher Hannah Ward. Each day is one short phonics page plus a read-aloud with any book you love.</p>
+                            <p class="resource-price"><span class="resource-price-label">Price:</span> Free online lessons</p>
+                        </div>
+                    </article>
+                    <article class="resource-card">
+                        <a class="resource-image resource-image--cover" href="https://teachastudenttoread.com/" target="_blank" rel="noopener noreferrer" tabindex="-1">
+                            <img src="/assets/images/alternatives/teach-a-student-to-read.webp" alt="Cover of Teach a Student to Read, Volume 1, by Heather Marie Kosur" loading="lazy" decoding="async">
+                        </a>
+                        <div class="resource-body">
+                            <h3><a href="https://teachastudenttoread.com/" target="_blank" rel="noopener noreferrer">Teach a Student to Read</a></h3>
+                            <p class="resource-desc">A one-on-one reading program by Heather Marie Kosur that helps readers understand how English spelling works and why words are spelled the way they are. Recommended for ages 4 to 8, and a fresh start for older students too.</p>
+                            <p class="resource-price"><span class="resource-price-label">Price:</span> $29.99 each for Volume 1 and Volume 2, or $19.99 for the Kindle edition of Volumes 1 and 2 (sold on Amazon)</p>
+                        </div>
+                    </article>
+                    <article class="resource-card">
+                        <a class="resource-image resource-image--shot" href="http://www.blendphonics.org/" target="_blank" rel="noopener noreferrer" tabindex="-1">
+                            <img src="/assets/images/alternatives/blend-phonics.webp" alt="Screenshot of the Blend Phonics website banner reading Reading Made Easy with Blend Phonics" loading="lazy" decoding="async">
+                        </a>
+                        <div class="resource-body">
+                            <h3><a href="http://www.blendphonics.org/" target="_blank" rel="noopener noreferrer">Blend Phonics</a></h3>
+                            <p class="resource-desc">Hazel Logan Loring&#x27;s classic single-letter phonics program, shared generously by Donald L. Potter. It brings handwriting, phonics, reading and spelling together in one easy-to-teach plan.</p>
+                            <p class="resource-price"><span class="resource-price-label">Price:</span> Free PDF download</p>
+                        </div>
+                    </article>
+                    <article class="resource-card">
+                        <a class="resource-image resource-image--shot" href="https://www.thephonicspage.org/syllables-lessons.html" target="_blank" rel="noopener noreferrer" tabindex="-1">
+                            <img src="/assets/images/alternatives/syllables-spell-success.webp" alt="Screenshot of The Phonics Page showing the Syllables Spell Success lesson levels on chalkboard signs" loading="lazy" decoding="async">
+                        </a>
+                        <div class="resource-body">
+                            <h3><a href="https://www.thephonicspage.org/syllables-lessons.html" target="_blank" rel="noopener noreferrer">Video Lessons with Syllables Spell Success</a></h3>
+                            <p class="resource-desc">A 10-lesson video course from The Phonics Page that grows from basic syllables to Greek and Latin roots. Short videos make it easy for any parent, tutor or volunteer to teach.</p>
+                            <p class="resource-price"><span class="resource-price-label">Price:</span> Free to watch and print</p>
+                        </div>
+                    </article>
+                    <article class="resource-card">
+                        <a class="resource-image resource-image--cover" href="https://www.riggsinst.org/online-catalog/" target="_blank" rel="noopener noreferrer" tabindex="-1">
+                            <img src="/assets/images/alternatives/riggs-writing-spelling-road.webp" alt="Cover of The Riggs Institute&#x27;s Writing and Spelling Road to Reading and Thinking, Teacher&#x27;s Edition Level I" loading="lazy" decoding="async">
+                        </a>
+                        <div class="resource-body">
+                            <h3><a href="https://www.riggsinst.org/online-catalog/" target="_blank" rel="noopener noreferrer">The Writing and Spelling Road to Reading and Thinking</a></h3>
+                            <p class="resource-desc">A complete language arts program from The Riggs Institute with 160 daily lesson plans that teach handwriting, phonics, spelling, composition and reading together. Self-training is included for new teachers.</p>
+                            <p class="resource-price"><span class="resource-price-label">Price:</span> $99.95 for the Teachers Edition Level I</p>
+                        </div>
+                    </article>
+                    <article class="resource-card">
+                        <a class="resource-image resource-image--cover" href="https://startreading.com/" target="_blank" rel="noopener noreferrer" tabindex="-1">
+                            <img src="/assets/images/alternatives/teach-your-child-100-easy-lessons.webp" alt="Cover of Teach Your Child to Read in 100 Easy Lessons by Siegfried Engelmann, Phyllis Haddox and Elaine Bruner" loading="lazy" decoding="async">
+                        </a>
+                        <div class="resource-body">
+                            <h3><a href="https://startreading.com/" target="_blank" rel="noopener noreferrer">Teach Your Child to Read in 100 Easy Lessons</a></h3>
+                            <p class="resource-desc">A much-loved, step-by-step program with scripted lessons that guide a parent and child from first sounds to reading stories with confidence. The official site also shares free training videos and printable sound cards.</p>
+                            <p class="resource-price"><span class="resource-price-label">Price:</span> $16.89 for the paperback on Amazon</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <p class="alt-note">Prices were checked on December 3, 2026 and can change. Please visit each site for the latest details.</p>
+
+            <section class="alt-section" aria-labelledby="sha-fits">
+                <h2 id="sha-fits">Where Story Hour Academy Fits</h2>
+                <p class="alt-section-intro">Thousands of families have used Story Hour Academy as a supplement to another program or programs. Its video lessons are especially helpful when a child needs extra exposure to a concept in order to lock it in.</p>
+                <p class="alt-section-intro">The <a class="inline-link" href="/placement">placement test</a> can help you find those weak spots. Here are some of the most popular lessons:</p>
+                <ul class="sha-fit-list">
+                    <li><a href="/lesson-97">Lesson 97: Phonogram GU</a></li>
+                    <li><a href="/lesson-101">Lesson 101: Phonogram OO</a></li>
+                    <li><a href="/lesson-108">Lesson 108: Phonogram IE</a></li>
+                    <li><a href="/lesson-107">Lesson 107: Phonogram EY</a></li>
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <!-- Call to Action Section -->
+    <section class="hero-section" style="margin-bottom: 0; border-top: 1px solid var(--border);">
+        <div class="hero-content">
+            <h2 class="hero-title" style="font-size: 2rem;">Ready to Begin?</h2>
+            <p class="hero-subtitle">Story Hour Academy is a free, self-paced reading curriculum you can start today.</p>
+            <a href="/unit-1" class="cta-button">Start with Unit 1</a>
+            <a href="/structure" class="cta-button">View Full Curriculum Structure</a>
+        </div>
+    </section>
+
+    <div id="footer"></div>
+</body>
+</html>
