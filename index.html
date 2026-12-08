@@ -11,6 +11,34 @@
     <link rel="stylesheet" href="css/fonts.css?v=1">
     <link rel="stylesheet" href="css/styles.css?v=2">
     <script src="js/script.js" defer></script>
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.storyhouracademy.org/#organization",
+          "name": "Story Hour Academy",
+          "url": "https://www.storyhouracademy.org/",
+          "sameAs": [
+            "https://www.youtube.com/@Storyhouracademy",
+            "https://x.com/lolfuture"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.storyhouracademy.org/#website",
+          "name": "Story Hour Academy",
+          "url": "https://www.storyhouracademy.org/",
+          "publisher": {
+            "@id": "https://www.storyhouracademy.org/#organization"
+          }
+        }
+      ]
+    }
+    </script>
     <!-- 
     <style>
         .hero-section {
