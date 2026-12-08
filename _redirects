@@ -5,3 +5,7 @@
 
 /game-1.html  /game1  301
 /game-1       /game1  301
+
+# Redirect the older duplicate lesson 1 page to the current lesson 1 page
+/lesson1.html  /lesson-1  301
+/lesson1       /lesson-1  301
